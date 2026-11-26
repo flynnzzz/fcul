@@ -22,15 +22,16 @@
  * - AL_FAIL (0)
  * - AL_SUCCESS (1)
  *
- * On the other hand, if a function is expected to return a type of `size_t`, a
+ * On the other hand, if a function is expected to return a `size_t` type, a
  * failure can be identified by comparing the return value with the largest
- * possible representable number by that type:
+ * possible representable number by the type:
  * - AL_ERRSIZE (varies by architecture)
  *
  * If the return type of the function is of generic `T` type, the macro
- * `AL_ERRTYPE(T)` can be used to check if an error occurred. The biggest
- * downside being that is no way of knowing if the returned values represents an
+ * `AL_ERRTYPE(T)` can be used to check if an error occurred. The only
+ * downside being that is no way of knowing if the returned value represents an
  * error or a zero-initiated value.
+ * - AL_ERRTYPE(T) ((T){0})
  *
  */
 
