@@ -42,6 +42,8 @@ static Person people[] = {
 
 al_define(T, Person);
 
+static int err = 0;
+
 static int person_cmp(const T a, const T b) {
   return memcmp(a.id, b.id, sizeof a.id);
 }
@@ -176,7 +178,7 @@ static void test_remove_by_value_first_occurrence() {
 
   assert(al_length(array) == 5);
 
-  al_rm_T(array, people[1], NULL);
+  al_rm_T(array, people[1], NULL, &err);
   assert(al_length(array) == 4);
   assert(person_is_zero(array[al_length(array)]));
 
@@ -197,7 +199,7 @@ static void test_remove_nonexistent_value() {
   al_push_T(&array, people[1]);
   assert(al_length(array) == 1);
 
-  assert(person_is_zero(al_rm_T(array, (Person){}, NULL)));
+  assert(person_is_zero(al_rm_T(array, (Person){}, NULL, &err)));
 
   assert(al_length(array) == 1);
   assert(person_eq(array[0], people[1]));
@@ -219,8 +221,8 @@ static void test_remove_more_occurrences() {
 
   assert(al_length(array) == 5);
 
-  al_rm_T(array, people[5], NULL);
-  al_rm_T(array, people[5], NULL);
+  al_rm_T(array, people[5], NULL, &err);
+  al_rm_T(array, people[5], NULL, &err);
 
   assert(al_length(array) == 3);
   assert(person_eq(array[0], people[3]));
@@ -245,7 +247,7 @@ static void test_iremove_basic() {
   assert(al_length(array) == 5);
 
   // Remove element at index 2 (people[3])
-  al_rmat_T(array, 2);
+  al_rmat_T(array, 2, &err);
 
   assert(al_length(array) == 4);
   assert(person_eq(array[2], people[4])); // Element shifted from index 3
@@ -267,15 +269,15 @@ static void test_iremove_first_and_last() {
 
   assert(al_length(array) == 5);
 
-  al_rmat_T(array, 0);
+  al_rmat_T(array, 0, &err);
   assert(al_length(array) == 4);
   assert(person_eq(array[0], people[2]));
 
-  al_rmat_T(array, 3);
+  al_rmat_T(array, 3, &err);
   assert(al_length(array) == 3);
   assert(person_eq(array[2], people[4]));
 
-  al_rmat_T(array, 1);
+  al_rmat_T(array, 1, &err);
   assert(al_length(array) == 2);
 
   assert(al_free(array));
@@ -286,9 +288,9 @@ static void test_iremove_empty_array() {
   TEST("test_iremove_empty_array");
 
   T *array = al_init_T();
-  assert(person_is_zero(al_rm_T(array, people[0], NULL)));
-  assert(person_is_zero(al_rm_T(array, (Person){.name = "zzz"}, NULL)));
-  assert(person_is_zero(al_rm_T(array, (Person){.name = "lll"}, NULL)));
+  assert(person_is_zero(al_rm_T(array, people[0], NULL, &err)));
+  assert(person_is_zero(al_rm_T(array, (Person){.name = "zzz"}, NULL, &err)));
+  assert(person_is_zero(al_rm_T(array, (Person){.name = "lll"}, NULL, &err)));
 
   assert(al_free(array));
   PASS();
@@ -307,7 +309,7 @@ static void test_iremove_middle_element() {
 
   assert(al_length(array) == 5);
 
-  al_rmat_T(array, 2);
+  al_rmat_T(array, 2, &err);
 
   assert(al_length(array) == 4);
   assert(person_eq(array[1], people[2]));
@@ -325,12 +327,12 @@ static void test_push_remove_same_value() {
 
   al_push_T(&array, p);
   assert(al_length(array) == 1);
-  assert(person_eq(al_rm_T(array, p, NULL), p));
+  assert(person_eq(al_rm_T(array, p, NULL, &err), p));
   assert(al_length(array) == 0);
 
   al_push_T(&array, p);
   assert(al_length(array) == 1);
-  assert(person_eq(al_rm_T(array, p, NULL), p));
+  assert(person_eq(al_rm_T(array, p, NULL, &err), p));
   assert(al_length(array) == 0);
 
   assert(al_free(array));
@@ -353,7 +355,7 @@ static void test_push_remove_T() {
   assert(al_length(array) == 3);
 
   // Remove middle value
-  al_rm_T(array, p2, NULL);
+  al_rm_T(array, p2, NULL, &err);
   assert(al_length(array) == 2);
   assert(person_eq(array[0], p1));
   assert(person_eq(array[1], p3));
@@ -402,11 +404,11 @@ static void test_remove_at_boundary() {
   assert(al_length(array) == 5);
 
   // Remove last element
-  al_rm_T(array, make_person(5), NULL);
+  al_rm_T(array, make_person(5), NULL, &err);
   assert(al_length(array) == 4);
 
   // Remove new last element
-  al_rm_T(array, make_person(4), NULL);
+  al_rm_T(array, make_person(4), NULL, &err);
   assert(al_length(array) == 3);
 
   assert(al_free(array));
@@ -423,10 +425,10 @@ static void test_iremove_out_of_bounds() {
   }
   assert(al_length(array) == 10);
 
-  assert(person_is_zero(al_rmat_T(array, (size_t)-1)));
+  assert(person_is_zero(al_rmat_T(array, (size_t)-1, &err)));
   assert(al_length(array) == 10); // Should still be 10
 
-  assert(person_is_zero(al_rmat_T(array, 99)));
+  assert(person_is_zero(al_rmat_T(array, 99, &err)));
   assert(al_length(array) == 10); // Should still be 10
 
   assert(al_free(array));
@@ -447,13 +449,13 @@ static void test_remove_first_occurrence_edge_case() {
   assert(al_length(array) == 5);
 
   // Remove should only remove first occurrence
-  al_rm_T(array, p, NULL);
+  al_rm_T(array, p, NULL, &err);
 
   assert(al_length(array) == 4);
   assert(person_eq(array[0], p)); // Still has `p` at index 0
 
   // Remove again - should still be first remaining occurrence
-  al_rm_T(array, p, NULL);
+  al_rm_T(array, p, NULL, &err);
   assert(al_length(array) == 3);
 
   assert(al_free(array));
@@ -479,7 +481,7 @@ static void test_mixed_operations() {
   assert(al_length(array) == 4);
 
   // Remove middle value
-  al_rm_T(array, p30, NULL);
+  al_rm_T(array, p30, NULL, &err);
   assert(al_length(array) == 3);
 
   // Insert new value
@@ -487,11 +489,11 @@ static void test_mixed_operations() {
   assert(al_length(array) == 4);
 
   // Remove first value
-  al_rmat_T(array, 0);
+  al_rmat_T(array, 0, &err);
   assert(al_length(array) == 3);
 
   // Remove last value
-  al_rmat_T(array, al_length(array) - 1);
+  al_rmat_T(array, al_length(array) - 1, &err);
   assert(al_length(array) == 2);
 
   assert(al_free(array));
@@ -502,7 +504,7 @@ static void test_empty_value_removal() {
   TEST("test_empty_value_removal");
 
   T *array = al_init_T();
-  T zero = AL_ERRTYPE(T);
+  T zero = AL_TYPEFAIL(T);
 
   al_push_T(&array, zero);
   al_push_T(&array, people[0]);
@@ -511,7 +513,7 @@ static void test_empty_value_removal() {
   assert(al_length(array) == 3);
 
   // Remove a zero-initialized Person (valid value, not empty array)
-  al_rm_T(array, zero, NULL);
+  al_rm_T(array, zero, NULL, &err);
   assert(al_length(array) == 2);
   assert(person_eq(array[0], people[0]));
   assert(person_eq(array[1], people[1]));
@@ -535,7 +537,7 @@ static void test_negative_value_removal() {
   assert(al_length(array) == 3);
 
   // Remove negative value
-  al_rm_T(array, negative, NULL);
+  al_rm_T(array, negative, NULL, &err);
   assert(al_length(array) == 2);
   assert(person_eq(array[0], zero));
   assert(person_eq(array[1], positive));
@@ -555,11 +557,11 @@ static void test_large_number_of_items() {
 
   assert(al_length(array) == 1000);
 
-  al_rm_T(array, make_person(500), NULL);
+  al_rm_T(array, make_person(500), NULL, &err);
   assert(al_length(array) == 999);
   assert(person_eq(array[500], make_person(501)));
 
-  assert(person_eq(al_rmat_T(array, 100), make_person(100)));
+  assert(person_eq(al_rmat_T(array, 100, &err), make_person(100)));
   assert(al_length(array) == 998);
 
   assert(al_free(array));
@@ -575,7 +577,7 @@ static void test_remove_then_push_same() {
   al_push_T(&array, p);
   assert(al_length(array) == 1);
 
-  al_rm_T(array, p, NULL);
+  al_rm_T(array, p, NULL, &err);
   assert(al_length(array) == 0);
 
   // Insert same value again
@@ -584,7 +586,7 @@ static void test_remove_then_push_same() {
   assert(person_eq(array[0], p));
 
   // Remove again - should be empty
-  al_rm_T(array, p, NULL);
+  al_rm_T(array, p, NULL, &err);
   assert(al_length(array) == 0);
 
   assert(al_free(array));
@@ -637,7 +639,7 @@ static void test_all_functions_used() {
   T p99 = make_person(99);
   al_push_T(&array, p99);
   assert(al_length(array) == 1);
-  al_rm_T(array, p99, NULL);
+  al_rm_T(array, p99, NULL, &err);
   assert(al_length(array) == 0);
 
   T p1 = make_person(1);
@@ -647,7 +649,7 @@ static void test_all_functions_used() {
   assert(al_push_T(&array, p2));
   assert(al_push_T(&array, p3));
   assert(al_length(array) == 3);
-  assert(person_eq(al_rmat_T(array, 1), p2));
+  assert(person_eq(al_rmat_T(array, 1, &err), p2));
   assert(al_length(array) == 2);
 
   assert(al_free(array));

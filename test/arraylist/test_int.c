@@ -21,6 +21,8 @@ typedef int T;
 
 al_define(T, int);
 
+static int err = 0;
+
 int int_to_string(T t, char *buf) { return snprintf(buf, 32, "%d", t); }
 
 static void test_empty_array() {
@@ -118,7 +120,8 @@ static void test_remove_by_value_first_occurrence() {
 
   assert(al_length(array) == 5);
 
-  al_rm_T(array, 1, NULL);
+  al_rm_T(array, 1, NULL, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 4);
   assert(array[al_length(array)] == 0);
 
@@ -139,7 +142,8 @@ static void test_remove_nonexistent_value() {
   al_push_T(&array, 1);
   assert(al_length(array) == 1);
 
-  assert(al_rm_T(array, 999, NULL) == AL_ERRTYPE(int));
+  assert(al_rm_T(array, 999, NULL, &err) == AL_TYPEFAIL(int));
+  assert(err == AL_FAIL);
 
   assert(al_length(array) == 1);
   assert(array[0] == 1);
@@ -161,8 +165,10 @@ static void test_remove_more_occurrences() {
 
   assert(al_length(array) == 5);
 
-  al_rm_T(array, 5, NULL);
-  al_rm_T(array, 5, NULL);
+  al_rm_T(array, 5, NULL, &err);
+  assert(err == AL_OK);
+  al_rm_T(array, 5, NULL, &err);
+  assert(err == AL_OK);
 
   assert(al_length(array) == 3);
   assert(array[0] == 3);
@@ -187,7 +193,8 @@ static void test_iremove_basic() {
   assert(al_length(array) == 5);
 
   // Remove element at index 2 (value 3)
-  al_rmat_T(array, 2);
+  al_rmat_T(array, 2, &err);
+  assert(err == AL_OK);
 
   assert(al_length(array) == 4);
   assert(array[2] == 4); // Element shifted from index 3
@@ -209,15 +216,18 @@ static void test_iremove_first_and_last() {
 
   assert(al_length(array) == 5);
 
-  al_rmat_T(array, 0);
+  al_rmat_T(array, 0, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 4);
   assert(array[0] == 20);
 
-  al_rmat_T(array, 3);
+  al_rmat_T(array, 3, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 3);
   assert(array[2] == 40);
 
-  al_rmat_T(array, 1);
+  al_rmat_T(array, 1, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 2);
 
   assert(al_free(array));
@@ -228,9 +238,12 @@ static void test_iremove_empty_array() {
   TEST("test_iremove_empty_array");
 
   T *array = al_init_T();
-  assert(al_rm_T(array, 0, NULL) == AL_ERRTYPE(int));
-  assert(al_rm_T(array, 10, NULL) == AL_ERRTYPE(int));
-  assert(al_rm_T(array, -10, NULL) == AL_ERRTYPE(int));
+  assert(al_rm_T(array, 0, NULL, &err) == AL_TYPEFAIL(int));
+  assert(err == AL_FAIL);
+  assert(al_rm_T(array, 10, NULL, &err) == AL_TYPEFAIL(int));
+  assert(err == AL_FAIL);
+  assert(al_rm_T(array, -10, NULL, &err) == AL_TYPEFAIL(int));
+  assert(err == AL_FAIL);
 
   assert(al_free(array));
   PASS();
@@ -249,7 +262,8 @@ static void test_iremove_middle_element() {
 
   assert(al_length(array) == 5);
 
-  al_rmat_T(array, 2);
+  al_rmat_T(array, 2, &err);
+  assert(err == AL_OK);
 
   assert(al_length(array) == 4);
   assert(array[1] == 200);
@@ -266,12 +280,14 @@ static void test_push_remove_same_value() {
 
   al_push_T(&array, 10);
   assert(al_length(array) == 1);
-  assert(al_rm_T(array, 10, NULL));
+  assert(al_rm_T(array, 10, NULL, &err));
+  assert(err == AL_OK);
   assert(al_length(array) == 0);
 
   al_push_T(&array, 10);
   assert(al_length(array) == 1);
-  assert(al_rm_T(array, 10, NULL));
+  assert(al_rm_T(array, 10, NULL, &err));
+  assert(err == AL_OK);
   assert(al_length(array) == 0);
 
   assert(al_free(array));
@@ -290,7 +306,8 @@ static void test_push_remove_T() {
   assert(al_length(array) == 3);
 
   // Remove middle value
-  al_rm_T(array, 2, NULL);
+  al_rm_T(array, 2, NULL, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 2);
   assert(array[0] == 1);
   assert(array[1] == 3);
@@ -339,11 +356,13 @@ static void test_remove_at_boundary() {
   assert(al_length(array) == 5);
 
   // Remove last element
-  al_rm_T(array, 5, NULL);
+  al_rm_T(array, 5, NULL, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 4);
 
   // Remove new last element
-  al_rm_T(array, 4, NULL);
+  al_rm_T(array, 4, NULL, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 3);
 
   assert(al_free(array));
@@ -360,10 +379,12 @@ static void test_iremove_out_of_bounds() {
   }
   assert(al_length(array) == 10);
 
-  assert(al_rmat_T(array, -1) == AL_ERRTYPE(int));
+  assert(al_rmat_T(array, -1, &err) == AL_TYPEFAIL(int));
+  assert(err == AL_FAIL);
   assert(al_length(array) == 10); // Should still be 10
 
-  assert(al_rmat_T(array, 99) == AL_ERRTYPE(int));
+  assert(al_rmat_T(array, 99, &err) == AL_TYPEFAIL(int));
+  assert(err == AL_FAIL);
   assert(al_length(array) == 10); // Should still be 10
 
   assert(al_free(array));
@@ -383,13 +404,15 @@ static void test_remove_first_occurrence_edge_case() {
   assert(al_length(array) == 5);
 
   // Remove should only remove first occurrence
-  al_rm_T(array, 42, NULL);
+  al_rm_T(array, 42, NULL, &err);
+  assert(err == AL_OK);
 
   assert(al_length(array) == 4);
   assert(array[0] == 42); // Still has 42 at index 0 (was the second original)
 
   // Remove again - should still be first remaining occurrence
-  al_rm_T(array, 42, NULL);
+  al_rm_T(array, 42, NULL, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 3);
 
   assert(al_free(array));
@@ -409,7 +432,8 @@ static void test_mixed_operations() {
   assert(al_length(array) == 4);
 
   // Remove middle value
-  al_rm_T(array, 30, NULL);
+  al_rm_T(array, 30, NULL, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 3);
 
   // Insert new value
@@ -417,11 +441,13 @@ static void test_mixed_operations() {
   assert(al_length(array) == 4);
 
   // Remove first value
-  al_rmat_T(array, 0);
+  al_rmat_T(array, 0, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 3);
 
   // Remove last value
-  al_rmat_T(array, al_length(array) - 1);
+  al_rmat_T(array, al_length(array) - 1, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 2);
 
   assert(al_free(array));
@@ -440,7 +466,8 @@ static void test_empty_value_removal() {
   assert(al_length(array) == 3);
 
   // Remove 0 (valid integer value, not empty array)
-  al_rm_T(array, 0, NULL);
+  al_rm_T(array, 0, NULL, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 2);
   assert(array[0] == 1);
   assert(array[1] == 2);
@@ -461,7 +488,8 @@ static void test_negative_value_removal() {
   assert(al_length(array) == 3);
 
   // Remove negative value
-  al_rm_T(array, -100, NULL);
+  al_rm_T(array, -100, NULL, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 2);
   assert(array[0] == 0);
   assert(array[1] == 100);
@@ -481,11 +509,13 @@ static void test_large_number_of_items() {
 
   assert(al_length(array) == 1000);
 
-  al_rm_T(array, 500, NULL);
+  al_rm_T(array, 500, NULL, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 999);
   assert(array[500] == 501);
 
-  al_rmat_T(array, 100);
+  al_rmat_T(array, 100, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 998);
 
   assert(al_free(array));
@@ -500,7 +530,8 @@ static void test_remove_then_push_same() {
   al_push_T(&array, 5);
   assert(al_length(array) == 1);
 
-  al_rm_T(array, 5, NULL);
+  al_rm_T(array, 5, NULL, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 0);
 
   // Insert same value again
@@ -509,7 +540,8 @@ static void test_remove_then_push_same() {
   assert(array[0] == 5);
 
   // Remove again - should be empty
-  al_rm_T(array, 5, NULL);
+  al_rm_T(array, 5, NULL, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 0);
 
   assert(al_free(array));
@@ -561,14 +593,16 @@ static void test_all_functions_used() {
 
   al_push_T(&array, 99);
   assert(al_length(array) == 1);
-  al_rm_T(array, 99, NULL);
+  al_rm_T(array, 99, NULL, &err);
+  assert(err == AL_OK);
   assert(al_length(array) == 0);
 
   assert(al_push_T(&array, 1));
   assert(al_push_T(&array, 2));
   assert(al_push_T(&array, 3));
   assert(al_length(array) == 3);
-  assert(al_rmat_T(array, 1));
+  assert(al_rmat_T(array, 1, &err));
+  assert(err == AL_OK);
   assert(al_length(array) == 2);
 
   assert(al_free(array));

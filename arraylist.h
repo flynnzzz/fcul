@@ -16,22 +16,18 @@
  *
  * **On error codes**:
  *
- * In functions which do not have a useful return value, a generic failure
- * code of integer type will be returned instead:
+ * In functions which do not have a useful return value, a generic error
+ * code of integer type will be returned instead.
+ * On the other hand, if they do have a return value, and it is of generic `T`
+ * type, a zero-initiated value of that type is returned. An out parameter
+ * signaling generic error status will be accepted:
  * - AL_FAIL (0)
  * - AL_OK (1)
  *
- * On the other hand, if a function is expected to return a `size_t` type, a
+ * If a function is instead expected to return a `size_t` type, a
  * failure can be identified by comparing the return value with the largest
  * possible representable number by the type:
  * - AL_SIZEFAIL (varies by architecture)
- *
- * // TODO: simplify with out parameters
- * If the return type of the function is of generic `T` type, the macro
- * `AL_ERRTYPE(T)` can be used to check if an error occurred. The only
- * downside being that is no way of knowing if the returned value represents an
- * error or a zero-initiated value.
- * - AL_ERRTYPE(T) ((T){0})
  *
  */
 
@@ -52,7 +48,7 @@
 #define AL_FAIL 0
 #define AL_OK 1
 #define AL_SIZEFAIL (~(size_t)0)
-#define AL_ERRTYPE(T) ((T){0})
+#define AL_TYPEFAIL(T) ((T){0})
 
 #define alH_log(message)                                                       \
   (fprintf(stderr, "line %d %s: %s\n", __LINE__, __FUNCTION__, message))
@@ -284,15 +280,19 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   /*                                                                           \
    * Removes and returns the item at the specified `index`.                    \
    *                                                                           \
-   * Returns `AL_ERRTYPE(T)` if no item was found or in case an error was      \
+   * Returns `AL_TYPEFAIL(T)` if no item was found or in case an error was     \
    * encountered.                                                              \
    */                                                                          \
-  static inline T al_rmat_##name(T array[], size_t index) {                    \
-    alH_nullguard(array, "NULL pointer", AL_ERRTYPE(T));                       \
+  static inline T al_rmat_##name(T array[], size_t index, int *code) {         \
+    if (array == NULL || code == NULL) {                                       \
+      alH_log("NULL pointer");                                                 \
+      return AL_TYPEFAIL(T);                                                   \
+    }                                                                          \
                                                                                \
     if (index >= al_length(array)) {                                           \
       alH_log("`index` exceeds array length");                                 \
-      return AL_ERRTYPE(T);                                                    \
+      *code = AL_FAIL;                                                         \
+      return AL_TYPEFAIL(T);                                                   \
     }                                                                          \
                                                                                \
     T removed = array[index];                                                  \
@@ -300,6 +300,8 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
             sizeof(T) * (al_length(array) - index));                           \
     memset(array + al_length(array) - 1, 0, sizeof(T));                        \
     __alH_head(array)->length--;                                               \
+                                                                               \
+    *code = AL_OK;                                                             \
     return removed;                                                            \
   }                                                                            \
                                                                                \
@@ -310,18 +312,24 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * This function accepts a comparator callback, it can be set to `NULL` for  \
    * plain value comparison.                                                   \
    *                                                                           \
-   * Returns `AL_ERRTYPE(T)` if no item was found or in case an error was      \
+   * Returns `AL_TYPEFAIL(T)` if no item was found or in case an error was     \
    * encountered.                                                              \
    */                                                                          \
   static T al_rm_##name(T array[], const T item,                               \
-                        int (*cmp)(const T a, const T b)) {                    \
-    alH_nullguard(array, "NULL pointer", AL_ERRTYPE(T));                       \
+                        int (*cmp)(const T a, const T b), int *code) {         \
+    if (array == NULL || code == NULL) {                                       \
+      alH_log("NULL pointer");                                                 \
+      return AL_TYPEFAIL(T);                                                   \
+    }                                                                          \
                                                                                \
     size_t index = al_contains_##name(array, item, cmp);                       \
     if (index == AL_SIZEFAIL) {                                                \
-      return AL_ERRTYPE(T);                                                    \
+      *code = AL_FAIL;                                                         \
+      return AL_TYPEFAIL(T);                                                   \
     }                                                                          \
-    return al_rmat_##name(array, index);                                       \
+                                                                               \
+    *code = AL_OK;                                                             \
+    return al_rmat_##name(array, index, code);                                 \
   }                                                                            \
                                                                                \
   /*                                                                           \
@@ -367,15 +375,21 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   /*                                                                           \
    * Removes and returns last item in the arraylist.                           \
    *                                                                           \
-   * Returns `AL_ERRTYPE(T)` in case of error.                                 \
+   * Returns `AL_TYPEFAIL(T)` in case of error.                                \
    */                                                                          \
-  static inline T al_pop_##name(T array[]) {                                   \
-    alH_nullguard(array, "NULL pointer", AL_ERRTYPE(T));                       \
+  static inline T al_pop_##name(T array[], int *code) {                        \
+    if (array == NULL || code == NULL) {                                       \
+      alH_log("NULL pointer");                                                 \
+      return AL_TYPEFAIL(T);                                                   \
+    }                                                                          \
     if (al_length(array) == 0) {                                               \
       alH_log("array is empty");                                               \
-      return AL_ERRTYPE(T);                                                    \
+      *code = AL_FAIL;                                                         \
+      return AL_TYPEFAIL(T);                                                   \
     }                                                                          \
-    return al_rmat_##name(array, al_length(array) - 1);                        \
+                                                                               \
+    *code = AL_OK;                                                             \
+    return al_rmat_##name(array, al_length(array) - 1, code);                  \
   }                                                                            \
                                                                                \
   /*                                                                           \
