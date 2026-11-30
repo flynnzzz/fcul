@@ -6,8 +6,8 @@
  * This implementation makes use of the `hidden header` method by
  * storing metadata in the memory block right before the the first item.
  * Hence, is strongly discouraged to use functions from this module for anything
- * but arraylists allocated with the provided constructors, or else `undefined
- * behaviour` will occur.
+ * but arraylists allocated with the provided constructors, or else *undefined
+ * behaviour* will occur.
  *
  * The API Achieves generics like behaviour through the use of token pasting by
  * macros, it exchanges code length for simplicity and compile time type
@@ -19,12 +19,12 @@
  * In functions which do not have a useful return value, a generic failure
  * code of integer type will be returned instead:
  * - AL_FAIL (0)
- * - AL_SUCCESS (1)
+ * - AL_OK (1)
  *
  * On the other hand, if a function is expected to return a `size_t` type, a
  * failure can be identified by comparing the return value with the largest
  * possible representable number by the type:
- * - AL_ERRSIZE (varies by architecture)
+ * - AL_SIZEFAIL (varies by architecture)
  *
  * // TODO: simplify with out parameters
  * If the return type of the function is of generic `T` type, the macro
@@ -48,10 +48,10 @@
 #define AL_GROWTH_FACTOR 2
 #define AL_MAXSIZE ((~(size_t)0) >> 1)
 #define AL_MAXCAP(T) ((AL_MAXSIZE - sizeof(al_head)) / sizeof(T))
-#define AL_MAXBUF 256
+#define AL_PRINTBUF 256
 #define AL_FAIL 0
-#define AL_SUCCESS 1
-#define AL_ERRSIZE (~(size_t)0)
+#define AL_OK 1
+#define AL_SIZEFAIL (~(size_t)0)
 #define AL_ERRTYPE(T) ((T){0})
 
 #define alH_log(message)                                                       \
@@ -84,18 +84,18 @@ static inline int __alH_fail(int code) {
 }
 
 /*
- * Returns the current length of an arraylist, `AL_ERRSIZE` in case of failure.
+ * Returns the current length of an arraylist, `AL_SIZEFAIL` in case of failure.
  */
 static inline size_t al_length(const void *array) {
-  alH_nullguard(array, "NULL pointer", AL_ERRSIZE);
+  alH_nullguard(array, "NULL pointer", AL_SIZEFAIL);
   return __alH_head(array)->length;
 }
 
 /*
- * Returns the capacity of an arraylist, `AL_ERRSIZE` in case of failure.
+ * Returns the capacity of an arraylist, `AL_SIZEFAIL` in case of failure.
  */
 static inline size_t al_capacity(const void *array) {
-  alH_nullguard(array, "NULL pointer", AL_ERRSIZE);
+  alH_nullguard(array, "NULL pointer", AL_SIZEFAIL);
   return __alH_head(array)->capacity;
 }
 
@@ -105,12 +105,12 @@ static inline size_t al_capacity(const void *array) {
  * It is strongly discouraged to use this function for anything but
  * "arraylists", as doing so will cause undefined behaviour.
  *
- * Returns generic error codes `AL_SUCCESS` / `AL_FAIL`.
+ * Returns generic error codes `AL_OK` / `AL_FAIL`.
  */
 static inline int al_free(void *array) {
   alH_nullguard(array, "NULL pointer", AL_FAIL);
   free(__alH_head(array));
-  return AL_SUCCESS;
+  return AL_OK;
 }
 
 /*
@@ -163,7 +163,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Passing in 0 as `capacity` will set the new capacity to                   \
    * `AL_INIT_CAPACITY`.                                                       \
    *                                                                           \
-   * Returns generic error codes `AL_SUCCESS` / `AL_FAIL`.                     \
+   * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
   static int al_resize_##name(T *arrptr[], size_t capacity) {                  \
     alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                            \
@@ -189,13 +189,13 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
                                                                                \
     *arrptr = (T *)__alH_skiphead(new_head);                                   \
     alH_set(*arrptr, 0, al_length(*arrptr), al_capacity(*arrptr), sizeof(T));  \
-    return AL_SUCCESS;                                                         \
+    return AL_OK;                                                              \
   }                                                                            \
                                                                                \
   /*                                                                           \
    * Increases the capacity of an arraylist by `AL_GROWTH_FACTOR`.             \
    *                                                                           \
-   * Returns generic error codes `AL_SUCCESS` / `AL_FAIL`.                     \
+   * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
   static inline int al_grow_##name(T *arrptr[]) {                              \
     alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                            \
@@ -207,7 +207,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   /*                                                                           \
    * Appends the specified `item` to the tail of the arraylist.                \
    *                                                                           \
-   * Returns generic error codes `AL_SUCCESS` / `AL_FAIL`.                     \
+   * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
   static int al_push_##name(T *arrptr[], const T item) {                       \
     alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                            \
@@ -222,21 +222,21 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     }                                                                          \
                                                                                \
     if (head->length >= head->capacity) {                                      \
-      if (al_grow_##name(arrptr) != AL_SUCCESS)                                \
+      if (al_grow_##name(arrptr) != AL_OK)                                     \
         return AL_FAIL;                                                        \
       array = *arrptr;                                                         \
     }                                                                          \
                                                                                \
     array[__alH_head(array)->length++] = (T)item;                              \
                                                                                \
-    return AL_SUCCESS;                                                         \
+    return AL_OK;                                                              \
   }                                                                            \
                                                                                \
   /*                                                                           \
    * Inserts the specified `item` at `index`, automatically shifting           \
    * all items.                                                                \
    *                                                                           \
-   * Returns generic error codes `AL_SUCCESS` / `AL_FAIL`.                     \
+   * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
   static int al_insert_##name(T *arrptr[], size_t index, const T item) {       \
     alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                            \
@@ -247,13 +247,13 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
       alH_log("`index` exceeds arraylist length");                             \
       return AL_FAIL;                                                          \
     }                                                                          \
-    if (al_push_##name(arrptr, item) != AL_SUCCESS)                            \
+    if (al_push_##name(arrptr, item) != AL_OK)                                 \
       return AL_FAIL;                                                          \
                                                                                \
     memmove(&arr[index + 1], &arr[index],                                      \
             sizeof(T) * (al_length(arr) - index));                             \
     arr[index] = (T)item;                                                      \
-    return AL_SUCCESS;                                                         \
+    return AL_OK;                                                              \
   }                                                                            \
                                                                                \
   /*                                                                           \
@@ -262,11 +262,11 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * This function accepts a comparator callback, it can be set to `NULL` for  \
    * plain value comparison.                                                   \
    *                                                                           \
-   * Returns `AL_ERRSIZE` in case of failure or item not found.                \
+   * Returns `AL_SIZEFAIL` in case of failure or item not found.               \
    */                                                                          \
   static size_t al_contains_##name(T array[], const T item,                    \
                                    int (*cmp)(const T a, const T b)) {         \
-    alH_nullguard(array, "NULL pointer", AL_ERRSIZE);                          \
+    alH_nullguard(array, "NULL pointer", AL_SIZEFAIL);                         \
                                                                                \
     size_t length = al_length(array);                                          \
     for (size_t i = 0; i < length; i++) {                                      \
@@ -276,7 +276,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
         return i;                                                              \
       }                                                                        \
     }                                                                          \
-    return AL_ERRSIZE;                                                         \
+    return AL_SIZEFAIL;                                                        \
   }                                                                            \
                                                                                \
   /*                                                                           \
@@ -316,7 +316,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     alH_nullguard(array, "NULL pointer", AL_ERRTYPE(T));                       \
                                                                                \
     size_t index = al_contains_##name(array, item, cmp);                       \
-    if (index == AL_ERRSIZE) {                                                 \
+    if (index == AL_SIZEFAIL) {                                                \
       return AL_ERRTYPE(T);                                                    \
     }                                                                          \
     return al_rmat_##name(array, index);                                       \
@@ -380,20 +380,21 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Prints the contents of an arraylist, followed by a newline separator.     \
    *                                                                           \
    * Callback `int to_string(const T item, char* buf)` should write the        \
-   * string representation of an item (max size `AL_MAXBUF`) to the buffer     \
+   * string representation of an item (max size `AL_PRINTBUF`) to the buffer   \
    * `buf`.                                                                    \
    *                                                                           \
-   * Returns generic error codes `AL_SUCCESS` / `AL_FAIL`.                     \
+   * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
   static int al_print_##name(T array[], int (*to_string)(const T, char *)) {   \
     alH_nullguard(array, "NULL pointer", AL_FAIL);                             \
                                                                                \
     al_head *head = __alH_head(array);                                         \
-    char buffer[AL_MAXBUF] = "\0";                                             \
+    char buffer[AL_PRINTBUF] = "\0";                                           \
     printf("{ ");                                                              \
     for (size_t i = 0; i < head->length; i++) {                                \
-      if ((to_string == NULL) ? !snprintf(buffer, AL_MAXBUF, "%s %zu", #T, i)  \
-                              : !to_string(array[i], buffer)) {                \
+      if ((to_string == NULL)                                                  \
+              ? !snprintf(buffer, AL_PRINTBUF, "%s %zu", #T, i)                \
+              : !to_string(array[i], buffer)) {                                \
         alH_log("string conversion failed");                                   \
         return AL_FAIL;                                                        \
       }                                                                        \
@@ -405,19 +406,19 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     }                                                                          \
     puts("}");                                                                 \
                                                                                \
-    return AL_SUCCESS;                                                         \
+    return AL_OK;                                                              \
   }                                                                            \
                                                                                \
   /*                                                                           \
    * Clears every item in the arraylist.                                       \
    *                                                                           \
-   * Returns generic error codes `AL_SUCCESS` / `AL_FAIL`.                     \
+   * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
   static inline int al_clear_##name(T array[]) {                               \
     alH_nullguard(array, "NULL pointer", AL_FAIL);                             \
     alH_set(array, 0, 0, al_length(array), sizeof(T));                         \
     __alH_head(array)->length = 0;                                             \
-    return AL_SUCCESS;                                                         \
+    return AL_OK;                                                              \
   }                                                                            \
                                                                                \
   /*                                                                           \
@@ -440,7 +441,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   /*                                                                           \
    * Swaps two items in the `array`.                                           \
    *                                                                           \
-   * Returns generic error codes `AL_SUCCESS` / `AL_FAIL`.                     \
+   * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
   static int al_swap_##name(T array[], size_t a, size_t b) {                   \
     alH_nullguard(array, "NULL pointer", AL_FAIL);                             \
@@ -458,7 +459,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     array[a] = array[b];                                                       \
     array[b] = tmp;                                                            \
                                                                                \
-    return AL_SUCCESS;                                                         \
+    return AL_OK;                                                              \
   }
 
 #endif // FCUL_ARRAYLIST_IMPL

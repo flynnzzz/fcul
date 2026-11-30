@@ -1,3 +1,4 @@
+#define FCUL_ARRAYLIST_IMPL
 #include "arraylist.h"
 #include <assert.h>
 #include <stddef.h>

@@ -598,8 +598,8 @@ static void test_create_large_number() {
 static void test_nullptr_guard() {
   TEST("test_nullptr_guard");
 
-  assert(al_length(NULL) == AL_ERRSIZE);
-  assert(al_capacity(NULL) == AL_ERRSIZE);
+  assert(al_length(NULL) == AL_SIZEFAIL);
+  assert(al_capacity(NULL) == AL_SIZEFAIL);
 
   PASS();
 }
@@ -1057,9 +1057,9 @@ static void test_contains() {
   assert(al_contains_T(arr, 102, NULL) == 2);
   assert(al_contains_T(arr, 103, NULL) == 3);
 
-  assert(al_contains_T(arr, 0, NULL) == AL_ERRSIZE);
-  assert(al_contains_T(arr, 1, NULL) == AL_ERRSIZE);
-  assert(al_contains_T(arr, 2, NULL) == AL_ERRSIZE);
+  assert(al_contains_T(arr, 0, NULL) == AL_SIZEFAIL);
+  assert(al_contains_T(arr, 1, NULL) == AL_SIZEFAIL);
+  assert(al_contains_T(arr, 2, NULL) == AL_SIZEFAIL);
 
   assert(al_contains_T(arr, 0, reverse_cmp) == 0);
   assert(al_contains_T(arr, 1, reverse_cmp) == 0);
