@@ -4,6 +4,7 @@
  * `Raw` macro free version of `arraylist.h`.
  */
 
+#ifdef FCUL_ARRAYLIST_IMPL
 #ifndef ARRAYLIST_RAW_H
 #define ARRAYLIST_RAW_H
 
@@ -421,5 +422,7 @@ static int al_swap_T(T array[], size_t a, size_t b) {
 
   return AL_SUCCESS;
 }
+
+#endif // FCUL_ARRAYLIST_IMPL
 
 #endif // ARRAYLIST_RAW_H
