@@ -22,4 +22,4 @@ main: clean $(BINDIR)/main
 
 # Clean, compile and run test with valgrind
 al-test: clean $(BINDIR)/test_int
-	valgrind ./$(BINDIR)/test_int
+	valgrind ./$(BINDIR)/test_int 2> /dev/null

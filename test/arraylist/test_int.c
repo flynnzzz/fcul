@@ -1,10 +1,11 @@
 /*
  * test.c
  *
- * Test cases for the API.
- * Written with the help of a coding agent running locally
+ * Test cases for raw integer type.
+ * Written with the help of a coding agent running locally.
  */
 
+#define FCUL_ARRAYLIST_IMPL
 #include "../../arraylist.h"
 #include <assert.h>
 #include <stddef.h>
@@ -16,14 +17,16 @@
   fflush(stdout);
 #define PASS() printf(" > PASSED\n")
 
+typedef int T;
+
 al_define(T, int);
 
-int int_to_string(int t, char *buf) { return snprintf(buf, 32, "%d", t); }
+int int_to_string(T t, char *buf) { return snprintf(buf, 32, "%d", t); }
 
 static void test_empty_array() {
   TEST("test_empty_array");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   assert(array != NULL);
   assert(al_length(array) == 0);
@@ -36,7 +39,7 @@ static void test_empty_array() {
 static void test_new_array() {
   TEST("test_new_array");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
   assert(al_length(array) == 0);
   assert(al_free(array));
 
@@ -61,7 +64,7 @@ static void test_new_array() {
 static void test_push_basic() {
   TEST("test_push_basic");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   al_push_T(&array, 1);
   assert(al_length(array) == 1);
@@ -82,7 +85,7 @@ static void test_push_basic() {
 static void test_push_capacity_growth() {
   TEST("test_push_capacity_growth");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   for (size_t i = 0; i < AL_INIT_CAPACITY; i++) {
     al_push_T(&array, i);
@@ -105,7 +108,7 @@ static void test_push_capacity_growth() {
 static void test_remove_by_value_first_occurrence() {
   TEST("test_remove_by_value_first_occurrence");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   al_push_T(&array, 1);
   al_push_T(&array, 2);
@@ -131,7 +134,7 @@ static void test_remove_by_value_first_occurrence() {
 static void test_remove_nonexistent_value() {
   TEST("test_remove_nonexistent_value");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   al_push_T(&array, 1);
   assert(al_length(array) == 1);
@@ -148,7 +151,7 @@ static void test_remove_nonexistent_value() {
 static void test_remove_more_occurrences() {
   TEST("test_remove_all_occurrences");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   al_push_T(&array, 5);
   al_push_T(&array, 3);
@@ -173,7 +176,7 @@ static void test_remove_more_occurrences() {
 static void test_iremove_basic() {
   TEST("test_iremove_basic");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   al_push_T(&array, 1);
   al_push_T(&array, 2);
@@ -196,7 +199,7 @@ static void test_iremove_basic() {
 static void test_iremove_first_and_last() {
   TEST("test_iremove_first_and_last");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   al_push_T(&array, 10);
   al_push_T(&array, 20);
@@ -224,7 +227,7 @@ static void test_iremove_first_and_last() {
 static void test_iremove_empty_array() {
   TEST("test_iremove_empty_array");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
   assert(al_rm_T(array, 0, NULL) == AL_ERRTYPE(int));
   assert(al_rm_T(array, 10, NULL) == AL_ERRTYPE(int));
   assert(al_rm_T(array, -10, NULL) == AL_ERRTYPE(int));
@@ -236,7 +239,7 @@ static void test_iremove_empty_array() {
 static void test_iremove_middle_element() {
   TEST("test_iremove_middle_element");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   al_push_T(&array, 100);
   al_push_T(&array, 200);
@@ -259,7 +262,7 @@ static void test_iremove_middle_element() {
 static void test_push_remove_same_value() {
   TEST("test_push_remove_same_value");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   al_push_T(&array, 10);
   assert(al_length(array) == 1);
@@ -278,7 +281,7 @@ static void test_push_remove_same_value() {
 static void test_push_remove_T() {
   TEST("test_push_remove_T");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   al_push_T(&array, 1);
   al_push_T(&array, 2);
@@ -305,7 +308,7 @@ static void test_push_remove_T() {
 static void test_capacity_boundary() {
   TEST("test_capacity_boundary");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   // Insert many elements to near capacity
   for (size_t i = 0; i < AL_INIT_CAPACITY - 1; i++) {
@@ -328,7 +331,7 @@ static void test_capacity_boundary() {
 static void test_remove_at_boundary() {
   TEST("test_remove_at_boundary");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   for (size_t i = 1; i <= 5; i++) {
     al_push_T(&array, i);
@@ -350,7 +353,7 @@ static void test_remove_at_boundary() {
 static void test_iremove_out_of_bounds() {
   TEST("test_iremove_out_of_bounds");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   for (size_t i = 0; i < 10; i++) {
     al_push_T(&array, i);
@@ -370,7 +373,7 @@ static void test_iremove_out_of_bounds() {
 static void test_remove_first_occurrence_edge_case() {
   TEST("test_remove_first_occurrence_edge_case");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   // All elements are the same value
   for (size_t i = 0; i < 5; i++) {
@@ -396,7 +399,7 @@ static void test_remove_first_occurrence_edge_case() {
 static void test_mixed_operations() {
   TEST("test_mixed_operations");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   al_push_T(&array, 10);
   al_push_T(&array, 20);
@@ -428,7 +431,7 @@ static void test_mixed_operations() {
 static void test_empty_value_removal() {
   TEST("test_empty_value_removal");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   al_push_T(&array, 0);
   al_push_T(&array, 1);
@@ -449,7 +452,7 @@ static void test_empty_value_removal() {
 static void test_negative_value_removal() {
   TEST("test_negative_value_removal");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   al_push_T(&array, -100);
   al_push_T(&array, 0);
@@ -470,7 +473,7 @@ static void test_negative_value_removal() {
 static void test_large_number_of_items() {
   TEST("test_large_number_of_items");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   for (size_t i = 0; i < 1000; i++) {
     al_push_T(&array, i);
@@ -492,7 +495,7 @@ static void test_large_number_of_items() {
 static void test_remove_then_push_same() {
   TEST("test_remove_then_push_same");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   al_push_T(&array, 5);
   assert(al_length(array) == 1);
@@ -516,7 +519,7 @@ static void test_remove_then_push_same() {
 static void test_print_empty_array() {
   TEST("test_print_empty_array");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
 #ifdef AL_TEST_LOG
   printf("Empty array: ");
@@ -531,7 +534,7 @@ static void test_print_empty_array() {
 static void test_print_single_element() {
   TEST("test_print_single_element");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
   al_push_T(&array, 42);
 
 #ifdef AL_TEST_LOG
@@ -548,11 +551,11 @@ static void test_print_single_element() {
 static void test_all_functions_used() {
   TEST("test_all_functions_used");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
   assert(al_length(array) == 0);
   assert(al_capacity(array) == AL_INIT_CAPACITY);
 
-  int *array2 = al_create_T(0);
+  T *array2 = al_create_T(0);
   assert(al_length(array2) == 0);
   assert(al_capacity(array2) == AL_INIT_CAPACITY);
 
@@ -576,7 +579,7 @@ static void test_all_functions_used() {
 static void test_new_exceed_maximum_capacity() {
   TEST("test_new_exceed_maximum_capacity");
 
-  int *array = al_create_T(AL_MAXCAP(int));
+  T *array = al_create_T(AL_MAXCAP(int));
   assert(array == NULL);
 
   PASS();
@@ -585,7 +588,7 @@ static void test_new_exceed_maximum_capacity() {
 static void test_create_large_number() {
   TEST("test_create_large_number");
 
-  int *array = al_create_T(AL_MAXCAP(int) - 1);
+  T *array = al_create_T(AL_MAXCAP(int) - 1);
   assert(!array);
   assert(!al_free(array));
 
@@ -603,7 +606,7 @@ static void test_nullptr_guard() {
 static void test_insert_start() {
   TEST("test_insert_start");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   assert(al_push_T(&array, 100));
   assert(al_push_T(&array, 200));
@@ -638,7 +641,7 @@ static void test_insert_start() {
 static void test_insert_end() {
   TEST("test_insert_end");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   assert(al_push_T(&array, 100));
   assert(al_push_T(&array, 200));
@@ -675,7 +678,7 @@ static void test_insert_end() {
 static void test_insert_middle() {
   TEST("test_insert_middle");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   assert(al_push_T(&array, 100));
   assert(al_push_T(&array, 200));
@@ -722,7 +725,7 @@ static void test_insert_middle() {
 static void test_insert_fail() {
   TEST("test_insert_fail");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   assert(al_push_T(&array, 100));
   assert(al_push_T(&array, 200));
@@ -741,7 +744,7 @@ static void test_insert_fail() {
   assert(al_insert_T(NULL, 0, 0) == AL_FAIL);
   assert(al_length(array) == 4);
 
-  int *nullarray = NULL;
+  T *nullarray = NULL;
   assert(al_insert_T(&nullarray, 0, 0) == AL_FAIL);
 
   assert(al_free(array));
@@ -751,7 +754,7 @@ static void test_insert_fail() {
 static void test_remove_all() {
   TEST("test_remove_all");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
 
   assert(al_push_T(&array, 100));
   assert(al_push_T(&array, 88888888));
@@ -800,7 +803,7 @@ static void test_remove_all() {
 static void test_remove_all_same() {
   TEST("test_remove_all_same");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
   size_t orig_len = 14;
   assert(al_push_T(&array, 8));
   assert(al_push_T(&array, 8));
@@ -840,7 +843,7 @@ static void test_remove_all_alternating() {
   TEST("test_remove_all_alternating");
 
   // {8, 8, 1, 8, 8, 8, 2, 8}
-  int *array = al_init_T();
+  T *array = al_init_T();
   assert(al_push_T(&array, 8));
   assert(al_push_T(&array, 8));
   assert(al_push_T(&array, 1));
@@ -851,7 +854,6 @@ static void test_remove_all_alternating() {
   assert(al_length(array) == 7);
 
   al_rmall_T(array, 8, NULL);
-  printf("len: %zu", al_length(array));
   assert(al_length(array) == 2);
 
 #ifdef AL_TEST_LOG
@@ -868,7 +870,7 @@ static void test_remove_all_alternating() {
 static void test_grow_basic() {
   TEST("test_grow_generic");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
   for (size_t i = 0; i < AL_INIT_CAPACITY; i++) {
     al_push_T(&array, 90);
   }
@@ -900,7 +902,7 @@ static void test_grow_basic() {
 static void test_grow_manual() {
   TEST("test_grow_manual");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
   assert(al_length(array) == 0);
   assert(al_capacity(array) == AL_INIT_CAPACITY);
 
@@ -925,7 +927,7 @@ static void test_grow_manual() {
 static void test_resize_basic() {
   TEST("test_resize_basic");
 
-  int *array = al_init_T();
+  T *array = al_init_T();
   assert(al_length(array) == 0);
   assert(al_capacity(array) == AL_INIT_CAPACITY);
 
@@ -959,7 +961,7 @@ static void test_resize_basic() {
 static void test_resize_edge_cases() {
   TEST("test_resize_edge_cases");
 
-  int *arr = al_init_T();
+  T *arr = al_init_T();
   assert(al_length(arr) == 0);
   assert(al_capacity(arr) == AL_INIT_CAPACITY);
 
@@ -975,7 +977,7 @@ static void test_resize_edge_cases() {
   assert(al_length(arr) == 0);
   assert(al_capacity(arr) == AL_INIT_CAPACITY);
 
-  int *nullarr = NULL;
+  T *nullarr = NULL;
   assert(al_resize_T(&nullarr, AL_MAXCAP(int)) == AL_FAIL);
   assert(al_length(arr) == 0);
   assert(al_capacity(arr) == AL_INIT_CAPACITY);
@@ -1011,7 +1013,7 @@ static void test_resize_edge_cases() {
 static void test_clear() {
   TEST("test_clear");
 
-  int *arr = al_init_T();
+  T *arr = al_init_T();
   assert(al_length(arr) == 0);
   assert(al_capacity(arr) == AL_INIT_CAPACITY);
 
@@ -1033,12 +1035,12 @@ static void test_clear() {
   PASS();
 }
 
-static int reverse_cmp(int a, int b) { return (a != b) ? 0 : 1; }
+static T reverse_cmp(T a, T b) { return (a != b) ? 0 : 1; }
 
 static void test_contains() {
   TEST("test_contains");
 
-  int *arr = al_init_T();
+  T *arr = al_init_T();
   assert(al_length(arr) == 0);
   assert(al_capacity(arr) == AL_INIT_CAPACITY);
 
@@ -1073,7 +1075,7 @@ static void test_contains() {
 static void test_copy() {
   TEST("test_copy");
 
-  int *arr = al_init_T();
+  T *arr = al_init_T();
   assert(al_length(arr) == 0);
   assert(al_capacity(arr) == AL_INIT_CAPACITY);
 
@@ -1090,12 +1092,12 @@ static void test_copy() {
   assert(al_length(arr) == 4);
   assert(al_capacity(arr) == AL_INIT_CAPACITY);
 
-  int *arr1 = al_copy_T(arr);
+  T *arr1 = al_copy_T(arr);
 
   assert(al_length(arr) == 4);
   assert(al_capacity(arr) == AL_INIT_CAPACITY);
 
-  int *empty = al_init_T(), *emptycopy = al_copy_T(empty);
+  T *empty = al_init_T(), *emptycopy = al_copy_T(empty);
   assert(al_length(emptycopy) == 0);
   assert(al_capacity(emptycopy) == AL_INIT_CAPACITY);
 
@@ -1114,7 +1116,7 @@ static void test_copy() {
 static void test_swap() {
   TEST("test_swap");
 
-  int *arr = al_init_T();
+  T *arr = al_init_T();
   assert(al_length(arr) == 0);
   assert(al_capacity(arr) == AL_INIT_CAPACITY);
 

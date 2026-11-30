@@ -1,11 +1,10 @@
 /*
  * arraylist.h
  *
- * Dynamic array interface.
+ * Stb style, single header dynamic array interface.
  *
  * This implementation makes use of the `hidden header` method by
  * storing metadata in the memory block right before the the first item.
- *
  * Hence, is strongly discouraged to use functions from this module for anything
  * but arraylists allocated with the provided constructors, or else `undefined
  * behaviour` will occur.
@@ -27,6 +26,7 @@
  * possible representable number by the type:
  * - AL_ERRSIZE (varies by architecture)
  *
+ * // TODO: simplify with out parameters
  * If the return type of the function is of generic `T` type, the macro
  * `AL_ERRTYPE(T)` can be used to check if an error occurred. The only
  * downside being that is no way of knowing if the returned value represents an
@@ -38,6 +38,7 @@
 #ifndef ARRAYLIST_H
 #define ARRAYLIST_H
 
+#ifdef FCUL_ARRAYLIST_IMPL
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -459,5 +460,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
                                                                                \
     return AL_SUCCESS;                                                         \
   }
+
+#endif // FCUL_ARRAYLIST_IMPL
 
 #endif // ARRAYLIST_H
