@@ -579,7 +579,7 @@ static void test_all_functions_used() {
 static void test_new_exceed_maximum_capacity() {
   TEST("test_new_exceed_maximum_capacity");
 
-  T *array = al_create_T(AL_MAXCAP(int));
+  T *array = al_create_T(alH_maxcap(int));
   assert(array == NULL);
 
   PASS();
@@ -588,7 +588,7 @@ static void test_new_exceed_maximum_capacity() {
 static void test_create_large_number() {
   TEST("test_create_large_number");
 
-  T *array = al_create_T(AL_MAXCAP(int) - 1);
+  T *array = al_create_T(alH_maxcap(int) - 1);
   assert(!array);
   assert(!al_free(array));
 
@@ -969,16 +969,16 @@ static void test_resize_edge_cases() {
   assert(al_length(arr) == 0);
   assert(al_capacity(arr) == AL_INIT_CAPACITY);
 
-  assert(al_resize_T(&arr, AL_MAXCAP(int)) == AL_FAIL);
+  assert(al_resize_T(&arr, alH_maxcap(int)) == AL_FAIL);
   assert(al_length(arr) == 0);
   assert(al_capacity(arr) == AL_INIT_CAPACITY);
 
-  assert(al_resize_T(NULL, AL_MAXCAP(int)) == AL_FAIL);
+  assert(al_resize_T(NULL, alH_maxcap(int)) == AL_FAIL);
   assert(al_length(arr) == 0);
   assert(al_capacity(arr) == AL_INIT_CAPACITY);
 
   T *nullarr = NULL;
-  assert(al_resize_T(&nullarr, AL_MAXCAP(int)) == AL_FAIL);
+  assert(al_resize_T(&nullarr, alH_maxcap(int)) == AL_FAIL);
   assert(al_length(arr) == 0);
   assert(al_capacity(arr) == AL_INIT_CAPACITY);
 

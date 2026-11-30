@@ -47,8 +47,8 @@
 #define AL_INIT_CAPACITY 32
 #define AL_GROWTH_FACTOR 2
 #define AL_MAXSIZE ((~(size_t)0) >> 1)
-#define AL_MAXCAP(T) ((AL_MAXSIZE - sizeof(al_head)) / sizeof(T))
 #define AL_PRINTBUF 256
+
 #define AL_FAIL 0
 #define AL_OK 1
 #define AL_SIZEFAIL (~(size_t)0)
@@ -56,6 +56,8 @@
 
 #define alH_log(message)                                                       \
   (fprintf(stderr, "line %d %s: %s\n", __LINE__, __FUNCTION__, message))
+
+#define alH_maxcap(T) ((AL_MAXSIZE - sizeof(al_head)) / sizeof(T))
 
 #define alH_nullguard(pointer, message, errcode)                               \
   do {                                                                         \
@@ -129,7 +131,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns `NULL` in case of failure.                                        \
    */                                                                          \
   static T *al_create_##name(size_t capacity) {                                \
-    if (capacity >= AL_MAXCAP(T)) {                                            \
+    if (capacity >= alH_maxcap(T)) {                                           \
       alH_log("`capacity` exceeds maximum capacity");                          \
       return NULL;                                                             \
     }                                                                          \
@@ -169,7 +171,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                            \
     alH_nullguard(*arrptr, "pointer to array points to NULL", AL_FAIL);        \
                                                                                \
-    if (capacity >= AL_MAXCAP(T)) {                                            \
+    if (capacity >= alH_maxcap(T)) {                                           \
       alH_log("`capacity` exceeds maximum capacity");                          \
       return AL_FAIL;                                                          \
     }                                                                          \
@@ -216,7 +218,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     T *array = *arrptr;                                                        \
                                                                                \
     al_head *head = __alH_head(array);                                         \
-    if (head->length + 1 >= AL_MAXCAP(T)) {                                    \
+    if (head->length + 1 >= alH_maxcap(T)) {                                   \
       alH_log("array reached maximum capacity");                               \
       return AL_FAIL;                                                          \
     }                                                                          \
