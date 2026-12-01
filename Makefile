@@ -6,11 +6,11 @@ BINDIR = bin
 
 .PHONY: clean
 clean:
-	rm -rf $(BINDIR)/main $(BINDIR)/*
+	rm -rf $(BINDIR)/*
 
-$(BINDIR)/main: $(SRCDIR)/main.c $(SRCDIR)/arraylist.h
+$(BINDIR)/arraylist: $(SRCDIR)/arraylist.c $(SRCDIR)/arraylist.h
 	@mkdir -p $(BINDIR)
-	$(CC) $(CFLAGS) -o $(BINDIR)/main $(SRCDIR)/main.c
+	$(CC) $(CFLAGS) -o $(BINDIR)/arraylist $(SRCDIR)/arraylist.c
 
 $(BINDIR)/test_int: $(TESTDIR)/arraylist/test_int.c $(SRCDIR)/arraylist.h
 	@mkdir -p $(BINDIR)
@@ -20,11 +20,9 @@ $(BINDIR)/test_person: $(TESTDIR)/arraylist/test_person.c $(SRCDIR)/arraylist.h
 	@mkdir -p $(BINDIR)
 	$(CC) $(CFLAGS) -I$(SRCDIR) -o $(BINDIR)/test_person $(TESTDIR)/arraylist/test_person.c
 
-# Clean, compile and run main
-main: clean $(BINDIR)/main
-	./$(BINDIR)/main
+arraylist: clean $(BINDIR)/arraylist
+	./$(BINDIR)/arraylist
 
-# Clean, compile and run test with valgrind
 al-test: clean $(BINDIR)/test_int $(BINDIR)/test_person
 	valgrind ./$(BINDIR)/test_int 2> /dev/null
 	valgrind ./$(BINDIR)/test_person 2> /dev/null
