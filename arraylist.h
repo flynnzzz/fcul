@@ -13,7 +13,6 @@
  * macros, it exchanges code length for simplicity and compile time type
  * checking.
  *
- *
  * **On error codes**:
  *
  * In functions which do not have a useful return value, a generic error
@@ -50,6 +49,18 @@
 #define AL_TYPEFAIL(T) ((T){0})
 
 #ifdef FCUL_ARRAYLIST_IMPL
+
+#define __alH_fmt(x)                                                           \
+  _Generic((x),                                                                \
+      char: "%c",                                                              \
+      char *: "%s",                                                            \
+      int: "%d",                                                               \
+      unsigned int: "%u",                                                      \
+      long: "%ld",                                                             \
+      unsigned long: "%lu",                                                    \
+      long long: "%lld",                                                       \
+      float: "%.2f",                                                           \
+      double: "%.2f")
 
 #define alH_log(message)                                                       \
   (fprintf(stderr, "line %d %s: %s\n", __LINE__, __FUNCTION__, message))
@@ -410,9 +421,10 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     char buffer[AL_PRINTBUF] = "\0";                                           \
     printf("{ ");                                                              \
     for (size_t i = 0; i < head->length; i++) {                                \
-      const int printed = (to_string == NULL)                                  \
-                              ? snprintf(buffer, AL_PRINTBUF, "%s %zu", #T, i) \
-                              : to_string(buffer, AL_PRINTBUF, array[i]);      \
+      const int printed =                                                      \
+          (to_string == NULL)                                                  \
+              ? snprintf(buffer, AL_PRINTBUF, __alH_fmt(array[i]), array[i])   \
+              : to_string(buffer, AL_PRINTBUF, array[i]);                      \
       if (printed < 0) {                                                       \
         alH_log("string conversion failed");                                   \
         return AL_FAIL;                                                        \

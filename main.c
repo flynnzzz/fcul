@@ -1,23 +1,28 @@
 #define FCUL_ARRAYLIST_IMPL
-
 #include "arraylist.h"
-#include <assert.h>
-#include <stddef.h>
-#include <stdio.h>
 
 al_define(str, char *);
-
-static inline int str_to_str(char *buf, size_t size, const char *t) {
-  return snprintf(buf, size, "%s", t);
-}
+al_define(char, char);
+al_define(int, int);
 
 int main() {
-  char **arr = al_init_str();
+  int *array = al_init_int();
+  al_push_int(&array, 100);
+  al_push_int(&array, 200);
+  al_print_int(array, NULL);
 
-  al_push_str(&arr, "hello");
-  al_push_str(&arr, "world");
-  al_print_str(arr, str_to_str);
+  char **words = al_init_str();
+  al_push_str(&words, "hello");
+  al_push_str(&words, "world");
+  al_print_str(words, NULL);
 
-  al_free(arr);
+  char *string = al_init_char();
+  al_push_char(&string, 'h');
+  al_push_char(&string, 'w');
+  al_print_char(string, NULL);
+
+  al_free(array);
+  al_free(words);
+  al_free(string);
   return 0;
 }
