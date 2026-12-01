@@ -50,18 +50,6 @@
 
 #ifdef FCUL_ARRAYLIST_IMPL
 
-#define __alH_fmt(x)                                                           \
-  _Generic((x),                                                                \
-      char: "%c",                                                              \
-      char *: "%s",                                                            \
-      int: "%d",                                                               \
-      unsigned int: "%u",                                                      \
-      long: "%ld",                                                             \
-      unsigned long: "%lu",                                                    \
-      long long: "%lld",                                                       \
-      float: "%.2f",                                                           \
-      double: "%.2f")
-
 #define alH_log(message)                                                       \
   (fprintf(stderr, "line %d %s: %s\n", __LINE__, __FUNCTION__, message))
 
@@ -423,7 +411,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     for (size_t i = 0; i < head->length; i++) {                                \
       const int printed =                                                      \
           (to_string == NULL)                                                  \
-              ? snprintf(buffer, AL_PRINTBUF, __alH_fmt(array[i]), array[i])   \
+              ? snprintf(buffer, AL_PRINTBUF, "%s: %p", #T, &array[i])         \
               : to_string(buffer, AL_PRINTBUF, array[i]);                      \
       if (printed < 0) {                                                       \
         alH_log("string conversion failed");                                   \
