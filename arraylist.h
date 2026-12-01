@@ -34,7 +34,6 @@
 #ifndef ARRAYLIST_H
 #define ARRAYLIST_H
 
-#ifdef FCUL_ARRAYLIST_IMPL
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -49,6 +48,8 @@
 #define AL_OK 1
 #define AL_SIZEFAIL (~(size_t)0)
 #define AL_TYPEFAIL(T) ((T){0})
+
+#ifdef FCUL_ARRAYLIST_IMPL
 
 #define alH_log(message)                                                       \
   (fprintf(stderr, "line %d %s: %s\n", __LINE__, __FUNCTION__, message))
