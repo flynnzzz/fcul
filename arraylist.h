@@ -396,25 +396,32 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   /*                                                                           \
    * Prints the contents of an arraylist, followed by a newline separator.     \
    *                                                                           \
-   * Callback `int to_string(const T item, char* buf)` should write the        \
-   * string representation of an item (max size `AL_PRINTBUF`) to the buffer   \
-   * `buf`.                                                                    \
+   * Callback `int to_string(char* buf, size_t size, const T item)` should     \
+   * write the string representation of a single item (max size `AL_PRINTBUF`) \
+   * to the buffer `buf`.                                                      \
    *                                                                           \
    * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
-  static int al_print_##name(T array[], int (*to_string)(const T, char *)) {   \
+  static int al_print_##name(                                                  \
+      T array[], int (*to_string)(char *buf, size_t size, const T item)) {     \
     alH_nullguard(array, "NULL pointer", AL_FAIL);                             \
                                                                                \
     al_head *head = __alH_head(array);                                         \
     char buffer[AL_PRINTBUF] = "\0";                                           \
     printf("{ ");                                                              \
     for (size_t i = 0; i < head->length; i++) {                                \
-      if ((to_string == NULL)                                                  \
-              ? !snprintf(buffer, AL_PRINTBUF, "%s %zu", #T, i)                \
-              : !to_string(array[i], buffer)) {                                \
+      const int printed = (to_string == NULL)                                  \
+                              ? snprintf(buffer, AL_PRINTBUF, "%s %zu", #T, i) \
+                              : to_string(buffer, AL_PRINTBUF, array[i]);      \
+      if (printed < 0) {                                                       \
         alH_log("string conversion failed");                                   \
         return AL_FAIL;                                                        \
       }                                                                        \
+      if (printed >= AL_PRINTBUF) {                                            \
+        alH_log("output truncated, maximum size allowed `AL_PRINTBUF`");       \
+        return AL_FAIL;                                                        \
+      }                                                                        \
+                                                                               \
       if (i == head->length - 1) {                                             \
         printf("%s ", buffer);                                                 \
       } else {                                                                 \

@@ -7,8 +7,8 @@
 
 al_define(str, char *);
 
-static int str_to_str(const char *t, char *buf) {
-  return snprintf(buf, AL_PRINTBUF, "%s", t);
+static inline int str_to_str(char *buf, size_t size, const char *t) {
+  return snprintf(buf, size, "%s", t);
 }
 
 int main() {
