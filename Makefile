@@ -3,26 +3,45 @@ CFLAGS = -Wall -Wextra -Wno-unused-function -std=c99
 SRCDIR = .
 TESTDIR = test
 BINDIR = bin
+VALFLAGS = -s
 
 .PHONY: clean
 clean:
 	rm -rf $(BINDIR)/*
 
+# --- Arraylist ---
+
 $(BINDIR)/arraylist: $(SRCDIR)/arraylist.c $(SRCDIR)/arraylist.h
 	@mkdir -p $(BINDIR)
 	$(CC) $(CFLAGS) -o $(BINDIR)/arraylist $(SRCDIR)/arraylist.c
 
-$(BINDIR)/test_int: $(TESTDIR)/arraylist/test_int.c $(SRCDIR)/arraylist.h
+$(BINDIR)/al_test_int: $(TESTDIR)/arraylist/test_int.c $(SRCDIR)/arraylist.h
 	@mkdir -p $(BINDIR)
-	$(CC) $(CFLAGS) -I$(SRCDIR) -o $(BINDIR)/test_int $(TESTDIR)/arraylist/test_int.c
+	$(CC) $(CFLAGS) -I$(SRCDIR) -o $(BINDIR)/al_test_int $(TESTDIR)/arraylist/test_int.c
 
-$(BINDIR)/test_person: $(TESTDIR)/arraylist/test_person.c $(SRCDIR)/arraylist.h
+$(BINDIR)/al_test_person: $(TESTDIR)/arraylist/test_person.c $(SRCDIR)/arraylist.h
 	@mkdir -p $(BINDIR)
-	$(CC) $(CFLAGS) -I$(SRCDIR) -o $(BINDIR)/test_person $(TESTDIR)/arraylist/test_person.c
+	$(CC) $(CFLAGS) -I$(SRCDIR) -o $(BINDIR)/al_test_person $(TESTDIR)/arraylist/test_person.c
 
 arraylist: clean $(BINDIR)/arraylist
 	./$(BINDIR)/arraylist
 
-al-test: clean $(BINDIR)/test_int $(BINDIR)/test_person
-	valgrind ./$(BINDIR)/test_int 2> /dev/null
-	valgrind ./$(BINDIR)/test_person 2> /dev/null
+al-test: clean $(BINDIR)/al_test_int $(BINDIR)/al_test_person
+	valgrind ./$(BINDIR)/al_test_int 2> /dev/null
+	valgrind ./$(BINDIR)/al_test_person 2> /dev/null
+
+# --- Arena ---
+
+$(BINDIR)/arena: $(SRCDIR)/arena.c $(SRCDIR)/arena.h
+	@mkdir -p $(BINDIR)
+	$(CC) $(CFLAGS) -o $(BINDIR)/arena $(SRCDIR)/arena.c
+
+$(BINDIR)/ar_test: $(TESTDIR)/arena/test.c $(SRCDIR)/arena.h
+	@mkdir -p $(BINDIR)
+	$(CC) $(CFLAGS) -I$(SRCDIR) -o $(BINDIR)/ar_test $(TESTDIR)/arena/test.c
+
+arena: clean $(BINDIR)/arena
+	./$(BINDIR)/arena
+
+ar-test: clean $(BINDIR)/ar_test
+	valgrind ./$(BINDIR)/ar_test 2> /dev/null
