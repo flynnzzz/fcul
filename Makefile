@@ -3,7 +3,9 @@ CFLAGS = -Wall -Wextra -Wno-unused-function -std=c99
 SRCDIR = .
 TESTDIR = test
 BINDIR = bin
-VALFLAGS = -s
+VALFLAGS = -s --track-origins=yes --time-stamp=yes
+LOGDIR = ./logs
+LOGFILE = $(LOGDIR)/debug.log
 
 .PHONY: clean
 clean:
@@ -27,8 +29,10 @@ arraylist: clean $(BINDIR)/arraylist
 	./$(BINDIR)/arraylist
 
 al-test: clean $(BINDIR)/al_test_int $(BINDIR)/al_test_person
-	valgrind ./$(BINDIR)/al_test_int 2> /dev/null
-	valgrind ./$(BINDIR)/al_test_person 2> /dev/null
+	@mkdir -p $(LOGDIR)
+	@date >> $(LOGFILE)
+	valgrind $(VALFLAGS) ./$(BINDIR)/al_test_int 2>> $(LOGFILE)
+	valgrind $(VALFLAGS) ./$(BINDIR)/al_test_person 2>> $(LOGFILE)
 
 # --- Arena ---
 
@@ -44,4 +48,6 @@ arena: clean $(BINDIR)/arena
 	./$(BINDIR)/arena
 
 ar-test: clean $(BINDIR)/ar_test
-	valgrind ./$(BINDIR)/ar_test 2> /dev/null
+	@mkdir -p $(LOGDIR)
+	@date >> $(LOGFILE)
+	valgrind $(VALFLAGS) ./$(BINDIR)/ar_test 2>> $(LOGFILE)
