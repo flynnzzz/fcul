@@ -195,9 +195,13 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    *                                                                           \
    * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
-  static inline int al_grow_##name(T *arrptr[]) {                              \
+  static int al_grow_##name(T *arrptr[]) {                                     \
     __alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                          \
     __alH_nullguard(*arrptr, "pointer to array points to NULL", AL_FAIL);      \
+    if (alH_maxcap(T) / AL_GROWTH_FACTOR <= __alH_head(*arrptr)->capacity) {   \
+      alH_log("arraylist cannot grow further");                                \
+      return AL_FAIL;                                                          \
+    }                                                                          \
     return al_resize_##name(arrptr,                                            \
                             __alH_head(*arrptr)->capacity * AL_GROWTH_FACTOR); \
   }                                                                            \
@@ -360,8 +364,8 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
             break;                                                             \
         }                                                                      \
                                                                                \
-        memmove(&array[i], &array[i + n_found],                                \
-                sizeof(T) * (al_length(array) - i - n_found));                 \
+        size_t remaining = (al_length(array) - i - n_found);                   \
+        memmove(&array[i], &array[i + n_found], sizeof(T) * remaining);        \
         __alH_head(array)->length -= n_found;                                  \
         removed += n_found;                                                    \
       } else                                                                   \
