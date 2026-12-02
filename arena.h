@@ -49,7 +49,7 @@ typedef struct fcul_arena_t {
   arena = (ar_arena){.pool = pool_##arena, .capacity = cap, .offset = 0}
 
 static ar_arena *ar_dynit(size_t capacity) {
-  ar_arena *arena = (ar_arena *)malloc(capacity);
+  ar_arena *arena = (ar_arena *)malloc(sizeof(ar_arena));
   if (!arena) {
     arH_log("arena allocation failed");
     return NULL;
@@ -74,7 +74,7 @@ static inline void ar_free(ar_arena *arena) {
 static void *ar_alloc_raw(ar_arena *arena, size_t n) {
   __arH_nullguard(arena, "NULL pointer", NULL);
 
-  if (arena->capacity - n < arena->offset) {
+  if (arena->capacity < arena->offset + n) {
     arH_log("maximum capacity reached");
     return NULL;
   }
@@ -87,13 +87,13 @@ static void *ar_alloc_raw(ar_arena *arena, size_t n) {
 static void *ar_alloc_align(ar_arena *arena, size_t n, size_t alignment) {
   __arH_nullguard(arena, "NULL pointer", NULL);
 
-  if (arena->capacity - n < arena->offset) {
+  if (arena->capacity < arena->offset + n) {
     arH_log("maximum capacity reached");
     return NULL;
   }
 
   if (alignment == 0 || (alignment - 1) & alignment) {
-    arH_log("alignment must be a power of two");
+    arH_log("alignment must be a power of two different than zero");
     return NULL;
   }
 

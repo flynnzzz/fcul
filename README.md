@@ -1,3 +1,14 @@
 # fcul: my own C utils library
 
-Yet another C 'standard library', developed for learning purposes and personal use
+Yet another C "standard library", developed for learning purposes as well as personal use.
+Composed of single header `stb style` modules, each file is self sustaining as they need no external dependencies other than libc.
+
+## Contents
+
+### arraylist.h
+
+Generic, type safe dynamic arrays.
+
+### arena.h
+
+Bump allocator, allows both static and dynamic allocations.
