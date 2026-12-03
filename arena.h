@@ -35,17 +35,19 @@ static inline size_t arH_align(size_t current, size_t alignment) {
   return (current + (alignment - 1)) & ~(alignment - 1);
 }
 
+typedef unsigned char byte;
+
 typedef struct fcul_arena_t {
-  unsigned char *pool;
+  byte *pool;
   size_t offset, capacity;
 } ar_arena;
 
 #define ar_init_glob(arena, cap)                                               \
-  static unsigned char pool_##arena[cap] = {0};                                \
+  static byte pool_##arena[cap] = {0};                                         \
   static ar_arena arena = {.pool = pool_##arena, .capacity = cap, .offset = 0}
 
 #define ar_init(arena, cap)                                                    \
-  static unsigned char pool_##arena[cap] = {0};                                \
+  byte pool_##arena[cap] = {0};                                                \
   arena = (ar_arena){.pool = pool_##arena, .capacity = cap, .offset = 0}
 
 static ar_arena *ar_dynit(size_t capacity) {
@@ -55,7 +57,7 @@ static ar_arena *ar_dynit(size_t capacity) {
     return NULL;
   }
 
-  arena->pool = (unsigned char *)calloc(capacity, 1);
+  arena->pool = (byte *)calloc(capacity, 1);
   if (!arena->pool) {
     arH_log("memory allocation failed");
     return NULL;
@@ -74,7 +76,7 @@ static inline void ar_free(ar_arena *arena) {
 static void *ar_alloc_raw(ar_arena *arena, size_t n) {
   __arH_nullguard(arena, "NULL pointer", NULL);
 
-  if (arena->capacity < arena->offset + n) {
+  if (arena->capacity - arena->offset < n) {
     arH_log("maximum capacity reached");
     return NULL;
   }
@@ -87,7 +89,7 @@ static void *ar_alloc_raw(ar_arena *arena, size_t n) {
 static void *ar_alloc_align(ar_arena *arena, size_t n, size_t alignment) {
   __arH_nullguard(arena, "NULL pointer", NULL);
 
-  if (arena->capacity < arena->offset + n) {
+  if (arena->capacity - arena->offset < n) {
     arH_log("maximum capacity reached");
     return NULL;
   }

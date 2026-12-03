@@ -1,41 +1,51 @@
 #include "arena.h"
 #include <assert.h>
-#include <stddef.h>
-#include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
-#define ARRAY_SIZE 10
-#define WORD_SIZE 4
+typedef struct date {
+  int year, month, day;
+} date_t;
+
+typedef struct test_data_t {
+  const char *schema_name;
+  long n_tables, n_cols, n_rows;
+  char id[11];
+  char *description;
+  void *contents;
+  double disk_usage;
+  date_t date;
+} data_t;
+
+static data_t *new_data(ar_arena *arena, const char *name, char id[],
+                        date_t date) {
+  data_t *new = ar_alloc(arena, 1, data_t);
+  new->schema_name = name;
+  strncpy(new->id, id, 10);
+  new->id[10] = '\0';
+  new->date = date;
+  new->description = ar_alloc(arena, 200, char);
+  new->description = "This is a new schema allocated with an arena allocator";
+  new->contents = ar_alloc(arena, KB(1), char);
+  return new;
+}
 
 int main() {
-  ar_arena arena;
-  ar_init(arena, MB(1));
+  ar_arena ar;
+  ar_init(ar, MB(1));
 
-  int *array = ar_alloc(&arena, ARRAY_SIZE, int);
-
-  for (int i = 0; i < ARRAY_SIZE; i++)
-    array[i] = 100;
-
-  for (int i = 0; i < ARRAY_SIZE; i++)
-    printf("%d ", array[i]);
-
-  puts("");
-
-  float *floating = ar_alloc(&arena, 1, float);
-  *floating = 3.14;
-  printf("%.2f\n", *floating);
-
-  ar_arena *dyn_ar = ar_dynit(16);
-  char *word = ar_alloc(dyn_ar, WORD_SIZE, char);
-
-  for (int i = 0; i < WORD_SIZE; i++) {
-    word[i] = 0xFF;
+  data_t *data[100];
+  for (int i = 0; i < 100; i++) {
+    data[i] = new_data(&ar, "new_schema", "1234567890", (date_t){2026, 1, 1});
   }
 
-  printf("int: %d\n", *word);
-  printf("word: 0x%x\n", *word);
-
-  ar_free(dyn_ar);
+  for (int i = 0; i < 100; i++) {
+    printf("%s, %s, %d-%d-%d, %s\n", data[i]->schema_name, data[i]->id,
+           data[i]->date.year, data[i]->date.month, data[i]->date.day,
+           data[i]->description);
+  }
+  printf("used: %.2f KB\n", ar.offset / 1000.0f);
+  printf("remaining capacity: %.2f KB\n", (ar.capacity - ar.offset) / 1000.0f);
 
   return 0;
 }
