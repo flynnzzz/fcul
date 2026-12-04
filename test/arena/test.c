@@ -98,7 +98,7 @@ static void test_arena_dyn_init() {
   assert(dyn->capacity == 1000000);
   assert(dyn->offset == 0);
 
-  ar_free(dyn);
+  ar_destroy(dyn);
 
   PASS();
 }
@@ -121,7 +121,7 @@ static void test_arena_dyn_alloc() {
   *b = 20;
   *c = 30;
 
-  ar_free(dyn);
+  ar_destroy(dyn);
 
 #ifdef AR_DEBUG_LOG
   printf("dyb alloc: %d, %d, %d\n", *a, *b, *c);

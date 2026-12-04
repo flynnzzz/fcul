@@ -51,7 +51,7 @@
 #ifdef FCUL_ARRAYLIST_IMPL
 
 #define alH_log(message)                                                       \
-  (fprintf(stderr, "line %d, %s: %s\n", __LINE__, __FUNCTION__, message))
+  (fprintf(stderr, "line %d, %s: %s\n", __LINE__, __func__, message))
 
 #define alH_maxcap(T) ((AL_MAXSIZE - sizeof(al_head)) / sizeof(T))
 
