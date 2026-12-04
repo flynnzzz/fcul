@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define AR_FAIL 0
 #define AR_OK 1
@@ -21,10 +22,19 @@
 #define MB(n) ((size_t)(n) * 1000000)
 #define GB(n) ((size_t)(n) * 1000000000)
 
+typedef unsigned char byte;
+typedef uintptr_t uptr;
+
+typedef struct fcul_arena_t {
+  byte *_pool;
+  size_t offset, capacity;
+  bool dynamic;
+} Arena;
+
 #define arH_log(message)                                                       \
   (fprintf(stderr, "line %d, %s: %s\n", __LINE__, __func__, message))
 
-#define __arH_nullguard(pointer, message, errcode)                             \
+#define arH_nullguard(pointer, message, errcode)                               \
   do {                                                                         \
     if (pointer == NULL) {                                                     \
       arH_log(message);                                                        \
@@ -32,15 +42,7 @@
     }                                                                          \
   } while (0)
 
-typedef unsigned char byte;
-
-typedef struct fcul_arena_t {
-  byte *pool;
-  size_t offset, capacity;
-  bool dynamic;
-} ar_arena;
-
-static inline uintptr_t arH_align(uintptr_t current, uintptr_t alignment) {
+static inline uptr arH_align(uptr current, uptr alignment) {
   if (alignment == 0 || (alignment - 1) & alignment) {
     arH_log("alignment must be a power of two different than zero");
     exit(1);
@@ -51,24 +53,24 @@ static inline uintptr_t arH_align(uintptr_t current, uintptr_t alignment) {
 
 #define ar_init_glob(arena, cap)                                               \
   static byte pool_##arena[cap] = {0};                                         \
-  static ar_arena arena = {                                                    \
-      .pool = pool_##arena, .capacity = cap, .offset = 0, .dynamic = false}
+  static Arena arena = {                                                       \
+      ._pool = pool_##arena, .capacity = cap, .offset = 0, .dynamic = false}
 
 #define ar_init(arena, cap)                                                    \
   static byte pool_##arena[cap] = {0};                                         \
-  arena = (ar_arena) {                                                         \
-    .pool = pool_##arena, .capacity = cap, .offset = 0, .dynamic = false       \
+  arena = (Arena) {                                                            \
+    ._pool = pool_##arena, .capacity = cap, .offset = 0, .dynamic = false      \
   }
 
-static ar_arena *ar_dynit(size_t capacity) {
-  ar_arena *arena = (ar_arena *)malloc(sizeof(ar_arena));
+static Arena *ar_dynit(size_t capacity) {
+  Arena *arena = (Arena *)malloc(sizeof(Arena));
   if (!arena) {
     arH_log("arena allocation failed");
     return NULL;
   }
 
-  arena->pool = (byte *)calloc(capacity, 1);
-  if (!arena->pool) {
+  arena->_pool = (byte *)calloc(capacity, 1);
+  if (!arena->_pool) {
     arH_log("memory allocation failed");
     free(arena);
     return NULL;
@@ -80,37 +82,37 @@ static ar_arena *ar_dynit(size_t capacity) {
   return arena;
 }
 
-static inline void ar_destroy(ar_arena *arena) {
+static inline void ar_destroy(Arena *arena) {
   if (arena->dynamic) {
-    free(arena->pool);
+    free(arena->_pool);
     free(arena);
   }
 }
 
-static void *ar_alloc_raw(ar_arena *arena, size_t n) {
-  __arH_nullguard(arena, "NULL pointer", NULL);
+static void *ar_alloc_raw(Arena *arena, size_t n) {
+  arH_nullguard(arena, "NULL pointer", NULL);
 
   if (arena->capacity - arena->offset < n) {
     arH_log("maximum capacity reached");
     return NULL;
   }
 
-  size_t current = (size_t)(arena->pool + arena->offset);
+  size_t current = (size_t)(arena->_pool + arena->offset);
   arena->offset += n;
   return (void *)current;
 }
 
-static void *ar_alloc_align(ar_arena *arena, size_t n, size_t alignment) {
-  __arH_nullguard(arena, "NULL pointer", NULL);
+static void *ar_alloc_align(Arena *arena, size_t n, size_t alignment) {
+  arH_nullguard(arena, "NULL pointer", NULL);
 
   if (alignment == 0 || (alignment - 1) & alignment) {
     arH_log("alignment must be a power of two different than zero");
     return NULL;
   }
 
-  uintptr_t current = (uintptr_t)(arena->pool + arena->offset);
-  uintptr_t aligned = arH_align(current, alignment);
-  uintptr_t padding = aligned - current;
+  uptr current = (uptr)(arena->_pool + arena->offset);
+  uptr aligned = arH_align(current, alignment);
+  uptr padding = aligned - current;
 
   if (arena->capacity - arena->offset < padding + n) {
     arH_log("maximum capacity reached");
@@ -122,5 +124,19 @@ static void *ar_alloc_align(ar_arena *arena, size_t n, size_t alignment) {
 }
 
 #define ar_alloc(arena, n, T) ar_alloc_align(arena, (n) * sizeof(T), alignof(T))
+
+static inline int ar_rewind(Arena *arena, size_t n) {
+  arH_nullguard(arena, "NULL pointer", AR_FAIL);
+  memset(arena->_pool + arena->offset - n, 0, arena->offset - n);
+  arena->offset -= n;
+  return AR_OK;
+}
+
+static inline int ar_clear(Arena *arena) {
+  arH_nullguard(arena, "NULL pointer", AR_FAIL);
+  memset(arena, 0, arena->offset);
+  arena->offset = 0;
+  return AR_OK;
+}
 
 #endif // FCUL_ARENA_H

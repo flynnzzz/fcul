@@ -55,7 +55,7 @@
 
 #define alH_maxcap(T) ((AL_MAXSIZE - sizeof(al_head)) / sizeof(T))
 
-#define __alH_nullguard(pointer, message, errcode)                             \
+#define alH_nullguard(pointer, message, errcode)                               \
   do {                                                                         \
     if (pointer == NULL) {                                                     \
       alH_log(message);                                                        \
@@ -63,8 +63,8 @@
     }                                                                          \
   } while (0)
 
-#define __alH_skiphead(head) ((void *)((al_head *)(head) + 1))
-#define __alH_head(array) ((al_head *)(array) - 1)
+#define alH_skiphead(head) ((void *)((al_head *)(head) + 1))
+#define alH_head(array) ((al_head *)(array) - 1)
 
 typedef struct fcul_al_head_t {
   size_t length, capacity;
@@ -74,7 +74,7 @@ typedef struct fcul_al_head_t {
  * Simply returns error `code` if `AL_ENABLE_TESTS` is defined, else aborts
  * the program.
  */
-static inline int __alH_fail(int code) {
+static inline int alH_fail(int code) {
 #ifndef AL_ENABLE_TESTS
   exit(EXIT_FAILURE);
 #endif
@@ -85,16 +85,16 @@ static inline int __alH_fail(int code) {
  * Returns the current length of an arraylist, `AL_SIZEFAIL` in case of failure.
  */
 static inline size_t al_length(const void *array) {
-  __alH_nullguard(array, "NULL pointer", AL_SIZEFAIL);
-  return __alH_head(array)->length;
+  alH_nullguard(array, "NULL pointer", AL_SIZEFAIL);
+  return alH_head(array)->length;
 }
 
 /*
  * Returns the capacity of an arraylist, `AL_SIZEFAIL` in case of failure.
  */
 static inline size_t al_capacity(const void *array) {
-  __alH_nullguard(array, "NULL pointer", AL_SIZEFAIL);
-  return __alH_head(array)->capacity;
+  alH_nullguard(array, "NULL pointer", AL_SIZEFAIL);
+  return alH_head(array)->capacity;
 }
 
 /*
@@ -106,8 +106,8 @@ static inline size_t al_capacity(const void *array) {
  * Returns generic error codes `AL_OK` / `AL_FAIL`.
  */
 static inline int al_free(void *array) {
-  __alH_nullguard(array, "NULL pointer", AL_FAIL);
-  free(__alH_head(array));
+  alH_nullguard(array, "NULL pointer", AL_FAIL);
+  free(alH_head(array));
   return AL_OK;
 }
 
@@ -136,13 +136,13 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     al_head *head =                                                            \
         (al_head *)malloc(sizeof(al_head) + (capacity * sizeof(T)));           \
     if (!head) {                                                               \
-      alH_log("Cannot allocate memory");                                       \
+      alH_log("cannot allocate memory");                                       \
       return NULL;                                                             \
     }                                                                          \
     head->capacity = capacity;                                                 \
     head->length = 0;                                                          \
                                                                                \
-    return (T *)__alH_skiphead(head);                                          \
+    return (T *)alH_skiphead(head);                                            \
   }                                                                            \
                                                                                \
   /*                                                                           \
@@ -164,14 +164,14 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
   static int al_resize_##name(T *arrptr[], size_t capacity) {                  \
-    __alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                          \
-    __alH_nullguard(*arrptr, "pointer to array points to NULL", AL_FAIL);      \
+    alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                            \
+    alH_nullguard(*arrptr, "pointer to array points to NULL", AL_FAIL);        \
                                                                                \
     if (capacity >= alH_maxcap(T)) {                                           \
       alH_log("`capacity` exceeds maximum capacity");                          \
       return AL_FAIL;                                                          \
     }                                                                          \
-    al_head *head = __alH_head(*arrptr), *new_head;                            \
+    al_head *head = alH_head(*arrptr), *new_head;                              \
     size_t oldlen = head->length;                                              \
                                                                                \
     capacity = (capacity == 0) ? AL_INIT_CAPACITY : capacity;                  \
@@ -179,13 +179,13 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
         (al_head *)realloc(head, sizeof(al_head) + sizeof(T) * capacity);      \
     if (!new_head) {                                                           \
       alH_log("Reallocation failed");                                          \
-      return __alH_fail(AL_FAIL);                                              \
+      return alH_fail(AL_FAIL);                                                \
     }                                                                          \
                                                                                \
     new_head->capacity = capacity;                                             \
     new_head->length = (capacity < oldlen) ? capacity : oldlen;                \
                                                                                \
-    *arrptr = (T *)__alH_skiphead(new_head);                                   \
+    *arrptr = (T *)alH_skiphead(new_head);                                     \
     alH_set(*arrptr, 0, al_length(*arrptr), al_capacity(*arrptr), sizeof(T));  \
     return AL_OK;                                                              \
   }                                                                            \
@@ -196,14 +196,14 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
   static int al_grow_##name(T *arrptr[]) {                                     \
-    __alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                          \
-    __alH_nullguard(*arrptr, "pointer to array points to NULL", AL_FAIL);      \
-    if (alH_maxcap(T) / AL_GROWTH_FACTOR <= __alH_head(*arrptr)->capacity) {   \
+    alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                            \
+    alH_nullguard(*arrptr, "pointer to array points to NULL", AL_FAIL);        \
+    if (alH_maxcap(T) / AL_GROWTH_FACTOR <= alH_head(*arrptr)->capacity) {     \
       alH_log("arraylist cannot grow further");                                \
       return AL_FAIL;                                                          \
     }                                                                          \
     return al_resize_##name(arrptr,                                            \
-                            __alH_head(*arrptr)->capacity * AL_GROWTH_FACTOR); \
+                            alH_head(*arrptr)->capacity * AL_GROWTH_FACTOR);   \
   }                                                                            \
                                                                                \
   /*                                                                           \
@@ -212,12 +212,12 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
   static int al_push_##name(T *arrptr[], const T item) {                       \
-    __alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                          \
-    __alH_nullguard(*arrptr, "pointer to array points to NULL", AL_FAIL);      \
+    alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                            \
+    alH_nullguard(*arrptr, "pointer to array points to NULL", AL_FAIL);        \
                                                                                \
     T *array = *arrptr;                                                        \
                                                                                \
-    al_head *head = __alH_head(array);                                         \
+    al_head *head = alH_head(array);                                           \
     if (head->length + 1 >= alH_maxcap(T)) {                                   \
       alH_log("array reached maximum capacity");                               \
       return AL_FAIL;                                                          \
@@ -229,7 +229,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
       array = *arrptr;                                                         \
     }                                                                          \
                                                                                \
-    array[__alH_head(array)->length++] = (T)item;                              \
+    array[alH_head(array)->length++] = (T)item;                                \
                                                                                \
     return AL_OK;                                                              \
   }                                                                            \
@@ -241,8 +241,8 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
   static int al_insert_##name(T *arrptr[], size_t index, const T item) {       \
-    __alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                          \
-    __alH_nullguard(*arrptr, "pointer to array points to NULL", AL_FAIL);      \
+    alH_nullguard(arrptr, "NULL pointer", AL_FAIL);                            \
+    alH_nullguard(*arrptr, "pointer to array points to NULL", AL_FAIL);        \
                                                                                \
     T *arr = *arrptr;                                                          \
     if (index > al_length(arr)) {                                              \
@@ -268,7 +268,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    */                                                                          \
   static size_t al_contains_##name(T array[], const T item,                    \
                                    int (*cmp)(const T a, const T b)) {         \
-    __alH_nullguard(array, "NULL pointer", AL_SIZEFAIL);                       \
+    alH_nullguard(array, "NULL pointer", AL_SIZEFAIL);                         \
                                                                                \
     size_t length = al_length(array);                                          \
     for (size_t i = 0; i < length; i++) {                                      \
@@ -303,7 +303,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
     memmove(&array[index], &array[index + 1],                                  \
             sizeof(T) * (al_length(array) - index));                           \
     memset(array + al_length(array) - 1, 0, sizeof(T));                        \
-    __alH_head(array)->length--;                                               \
+    alH_head(array)->length--;                                                 \
                                                                                \
     *code = AL_OK;                                                             \
     return removed;                                                            \
@@ -346,7 +346,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    */                                                                          \
   static int al_rmall_##name(T array[], const T item,                          \
                              int (*cmp)(const T a, const T b)) {               \
-    __alH_nullguard(array, "NULL pointer", AL_FAIL);                           \
+    alH_nullguard(array, "NULL pointer", AL_FAIL);                             \
                                                                                \
     size_t removed = 0, i = 0;                                                 \
     while (i < al_length(array)) {                                             \
@@ -366,7 +366,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
                                                                                \
         size_t remaining = (al_length(array) - i - n_found);                   \
         memmove(&array[i], &array[i + n_found], sizeof(T) * remaining);        \
-        __alH_head(array)->length -= n_found;                                  \
+        alH_head(array)->length -= n_found;                                    \
         removed += n_found;                                                    \
       } else                                                                   \
         i++;                                                                   \
@@ -407,9 +407,9 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    */                                                                          \
   static int al_print_##name(                                                  \
       T array[], int (*to_string)(char *buf, size_t size, const T item)) {     \
-    __alH_nullguard(array, "NULL pointer", AL_FAIL);                           \
+    alH_nullguard(array, "NULL pointer", AL_FAIL);                             \
                                                                                \
-    al_head *head = __alH_head(array);                                         \
+    al_head *head = alH_head(array);                                           \
     char buffer[AL_PRINTBUF] = "\0";                                           \
     printf("{ ");                                                              \
     for (size_t i = 0; i < head->length; i++) {                                \
@@ -443,9 +443,9 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
   static inline int al_clear_##name(T array[]) {                               \
-    __alH_nullguard(array, "NULL pointer", AL_FAIL);                           \
+    alH_nullguard(array, "NULL pointer", AL_FAIL);                             \
     alH_set(array, 0, 0, al_length(array), sizeof(T));                         \
-    __alH_head(array)->length = 0;                                             \
+    alH_head(array)->length = 0;                                               \
     return AL_OK;                                                              \
   }                                                                            \
                                                                                \
@@ -453,13 +453,13 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns a shallow copy of `array` or `NULL` in case of failure.           \
    */                                                                          \
   static T *al_copy_##name(T array[]) {                                        \
-    __alH_nullguard(array, "NULL pointer", NULL);                              \
+    alH_nullguard(array, "NULL pointer", NULL);                                \
                                                                                \
     T *copy = al_create_##name(al_capacity(array));                            \
     if (!copy) {                                                               \
       return NULL;                                                             \
     }                                                                          \
-    __alH_head(copy)->length = __alH_head(array)->length;                      \
+    alH_head(copy)->length = alH_head(array)->length;                          \
     for (size_t i = 0; i < al_length(array); i++)                              \
       copy[i] = array[i];                                                      \
                                                                                \
@@ -472,7 +472,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
    * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
   static int al_swap_##name(T array[], size_t a, size_t b) {                   \
-    __alH_nullguard(array, "NULL pointer", AL_FAIL);                           \
+    alH_nullguard(array, "NULL pointer", AL_FAIL);                             \
                                                                                \
     if (a >= al_length(array)) {                                               \
       alH_log("index `a` out of bounds");                                      \

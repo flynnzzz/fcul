@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
+typedef uint64_t u64;
+
 typedef struct date_t {
   int year, month, day;
 } Date;
@@ -11,22 +13,21 @@ typedef struct date_t {
 typedef struct table_t {
   const char *name;
   char id[11];
-  uint16_t n_cols, n_rows;
+  u64 n_cols, n_rows;
   Date creation_date;
   char **rows, **columns;
 } Table;
 
 typedef struct schema_t {
   const char *schema_name;
-  uint16_t n_tables, n_cols, n_rows;
+  u64 n_tables, n_cols, n_rows;
   char id[11];
   char *description;
   Table *tables;
   Date creation_date;
 } Schema;
 
-static Table *new_table(ar_arena *arena, const char *name, char id[],
-                        Date date) {
+static Table *new_table(Arena *arena, const char *name, char id[], Date date) {
   Table *new = ar_alloc(arena, 1, Table);
   new->name = name;
   strncpy(new->id, id, 10);
@@ -36,7 +37,7 @@ static Table *new_table(ar_arena *arena, const char *name, char id[],
   return new;
 }
 
-static Schema *new_schema(ar_arena *arena, const char *name, char id[],
+static Schema *new_schema(Arena *arena, const char *name, char id[],
                           Date date) {
   Schema *new = ar_alloc(arena, 1, Schema);
   new->schema_name = name;
@@ -57,7 +58,7 @@ static Schema *new_schema(ar_arena *arena, const char *name, char id[],
 }
 
 int main() {
-  ar_arena ar;
+  Arena ar;
   ar_init(ar, MB(1));
 
   Schema *data[100];
