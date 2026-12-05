@@ -59,7 +59,7 @@ static void test_arena_global_alloc() {
 static void test_arena_stack_init() {
   TEST("test_arena_stack_init");
 
-  ar_arena stck;
+  Arena stck;
   ar_init(stck, KB(2));
   assert(stck.capacity == 2000);
   assert(stck.offset == 0);
@@ -70,7 +70,7 @@ static void test_arena_stack_init() {
 static void test_arena_stack_alloc() {
   TEST("test_arena_stack_alloc");
 
-  ar_arena stck;
+  Arena stck;
   ar_init(stck, KB(2));
 
   int *d = ar_alloc(&stck, 1, int);
@@ -94,7 +94,7 @@ static void test_arena_stack_alloc() {
 static void test_arena_dyn_init() {
   TEST("test_arena_dyn_init");
 
-  ar_arena *dyn = ar_dynit(MB(1));
+  Arena *dyn = ar_dynit(MB(1));
   assert(dyn->capacity == 1000000);
   assert(dyn->offset == 0);
 
@@ -106,7 +106,7 @@ static void test_arena_dyn_init() {
 static void test_arena_dyn_alloc() {
   TEST("test_arena_dyn_alloc");
 
-  ar_arena *dyn = ar_dynit(MB(1));
+  Arena *dyn = ar_dynit(MB(1));
   assert(dyn->capacity == 1000000);
   assert(dyn->offset == 0);
 
@@ -132,7 +132,7 @@ static void test_arena_dyn_alloc() {
 static void test_struct_alloc() {
   TEST("test_struct_alloc");
 
-  ar_arena stack;
+  Arena stack;
   ar_init(stack, MB(10));
 
   int *i1 = ar_alloc(&stack, 1, int);

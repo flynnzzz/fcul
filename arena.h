@@ -7,6 +7,7 @@
 #ifndef FCUL_ARENA_H
 #define FCUL_ARENA_H
 
+#include <math.h>
 #include <stdalign.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -17,6 +18,7 @@
 
 #define AR_FAIL 0
 #define AR_OK 1
+#define AR_MAXSIZE (~(size_t)0)
 
 #define KB(n) ((size_t)(n) * 1000)
 #define MB(n) ((size_t)(n) * 1000000)
@@ -47,7 +49,6 @@ static inline uptr arH_align(uptr current, uptr alignment) {
     arH_log("alignment must be a power of two different than zero");
     exit(1);
   }
-  // TODO: guard for overflow
   return (current + (alignment - 1)) & ~(alignment - 1);
 }
 
@@ -97,6 +98,11 @@ static void *ar_alloc_raw(Arena *arena, size_t n) {
     return NULL;
   }
 
+  if (AR_MAXSIZE - (size_t)arena->_pool <= arena->offset) {
+    arH_log("allocation overflow");
+    return NULL;
+  }
+
   size_t current = (size_t)(arena->_pool + arena->offset);
   arena->offset += n;
   return (void *)current;
@@ -107,6 +113,11 @@ static void *ar_alloc_align(Arena *arena, size_t n, size_t alignment) {
 
   if (alignment == 0 || (alignment - 1) & alignment) {
     arH_log("alignment must be a power of two different than zero");
+    return NULL;
+  }
+
+  if (AR_MAXSIZE - (size_t)arena->_pool <= arena->offset) {
+    arH_log("allocation overflow");
     return NULL;
   }
 
@@ -127,16 +138,43 @@ static void *ar_alloc_align(Arena *arena, size_t n, size_t alignment) {
 
 static inline int ar_rewind(Arena *arena, size_t n) {
   arH_nullguard(arena, "NULL pointer", AR_FAIL);
-  memset(arena->_pool + arena->offset - n, 0, arena->offset - n);
+
+  n = arena->offset < n ? arena->offset : n;
+  memset(arena->_pool + arena->offset - n, 0, n);
   arena->offset -= n;
   return AR_OK;
 }
 
 static inline int ar_clear(Arena *arena) {
   arH_nullguard(arena, "NULL pointer", AR_FAIL);
-  memset(arena, 0, arena->offset);
+  memset(arena->_pool, 0, arena->offset);
   arena->offset = 0;
   return AR_OK;
+}
+
+static inline void ar_print(const Arena arena) {
+  const size_t rows = 23, cols = 33;
+  const float div = arena.capacity / (float)(rows * cols);
+  const size_t scaled_offset = arena.offset / div;
+
+  printf("Used space: %.2f KB\n", arena.offset / (float)KB(1));
+  printf("Remaining capacity: %.2f KB\n\n",
+         (arena.capacity - arena.offset) / (float)KB(1));
+
+  size_t k = 0;
+  for (size_t i = 0; i < rows; i++) {
+    for (size_t j = 0; j < cols; j++) {
+      if (j == 0) {
+        printf("  |");
+      }
+      printf(k < scaled_offset ? "o" : "-");
+      if (j == cols - 1) {
+        puts("|");
+      }
+      k++;
+    }
+  }
+  puts("");
 }
 
 #endif // FCUL_ARENA_H

@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#define ARRAY_SIZE 300
+
 typedef uint64_t u64;
 
 typedef struct date_t {
@@ -33,8 +35,18 @@ static Table *new_table(Arena *arena, const char *name, char id[], Date date) {
   strncpy(new->id, id, 10);
   new->id[10] = '\0';
   new->creation_date = date;
+  new->rows = ar_alloc(arena, 10, char *);
+  new->columns = ar_alloc(arena, 10, char *);
 
   return new;
+}
+
+static Table make_table(Arena *arena, const char *name, char id[], Date date) {
+  Table t = (Table){.name = name, .creation_date = date};
+  strncpy(t.id, id, 11);
+  t.rows = ar_alloc(arena, 10, char *);
+  t.columns = ar_alloc(arena, 10, char *);
+  return t;
 }
 
 static Schema *new_schema(Arena *arena, const char *name, char id[],
@@ -52,37 +64,50 @@ static Schema *new_schema(Arena *arena, const char *name, char id[],
   new->tables = ar_alloc(arena, 10, Table);
   for (int i = 0; i < 10; i++) {
     new->tables[i] =
-        (Table){"New Table", "0987654321", 0, 0, (Date){2026, 1, 1}};
+        make_table(arena, "New Table", "0987654321", (Date){2026, 1, 1});
   }
   return new;
+}
+
+static inline void print_table(Table t) {
+  printf("Table Name: %s, ID: %s, Creation Date: %d-%d-%d\n", t.name, t.id,
+         t.creation_date.year, t.creation_date.month, t.creation_date.day);
+}
+
+static inline void print_tables(Schema s) {
+  for (int j = 0; j < 10; j++) {
+    print_table(s.tables[j]);
+  }
+  puts("");
+}
+
+static inline void print_schema(Schema s) {
+  printf("Schema Name: %s, ID: %s, Creation Date: %d-%d-%d, %s\n",
+         s.schema_name, s.id, s.creation_date.year, s.creation_date.month,
+         s.creation_date.day, s.description);
+  print_tables(s);
 }
 
 int main() {
   Arena ar;
   ar_init(ar, MB(1));
 
-  Schema *data[100];
-  for (int i = 0; i < 100; i++) {
+  Schema *data[ARRAY_SIZE];
+  for (int i = 0; i < ARRAY_SIZE; i++) {
     data[i] = new_schema(&ar, "New Schema", "1234567890", (Date){2026, 1, 1});
   }
 
-  for (int i = 0; i < 100; i++) {
-    printf("Schema %d\nSchema Name: %s, ID: %s, Creation Date: %d-%d-%d, %s\n",
-           i, data[i]->schema_name, data[i]->id, data[i]->creation_date.year,
-           data[i]->creation_date.month, data[i]->creation_date.day,
-           data[i]->description);
-    puts("Tables:");
-    for (int j = 0; j < 10; j++) {
-      printf("Table Name: %s, ID: %s, Creation Date: %d-%d-%d\n",
-             data[i]->tables[j].name, data[i]->tables[j].id,
-             data[i]->tables[j].creation_date.year,
-             data[i]->tables[j].creation_date.month,
-             data[i]->tables[j].creation_date.day);
-    }
-    puts("");
-  }
-  printf("used: %.2f KB\n", ar.offset / 1000.0f);
-  printf("remaining capacity: %.2f KB\n", (ar.capacity - ar.offset) / 1000.0f);
+  printf("Schema %d\n", 90);
+  print_schema(*data[90]);
+  ar_print(ar);
+
+  ar_rewind(&ar, KB(10));
+  puts("\nRewinding 10 KB:");
+  ar_print(ar);
+
+  ar_clear(&ar);
+  puts("\nClearing:");
+  ar_print(ar);
 
   return 0;
 }
