@@ -6,4 +6,6 @@ test(testing_test,
   puts("im testing the test case header");
 )
 
-tst_execute();
+tst_execute( 
+  test_testing_test();
+)

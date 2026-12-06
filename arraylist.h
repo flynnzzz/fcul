@@ -34,9 +34,6 @@
 #define FCUL_ARRAYLIST_H
 
 #include <stddef.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 #define AL_INIT_CAPACITY 32
 #define AL_GROWTH_FACTOR 2
