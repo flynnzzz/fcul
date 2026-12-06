@@ -90,6 +90,7 @@ static inline void print_schema(Schema s) {
 
 int main() {
   Arena ar;
+
   ar_init(ar, MB(1));
 
   Schema *data[ARRAY_SIZE];

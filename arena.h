@@ -7,10 +7,8 @@
 #ifndef FCUL_ARENA_H
 #define FCUL_ARENA_H
 
-#include <math.h>
 #include <stdalign.h>
 #include <stdbool.h>
-#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -157,8 +155,8 @@ static inline void ar_print(const Arena arena) {
   const float div = arena.capacity / (float)(rows * cols);
   const size_t scaled_offset = arena.offset / div;
 
-  printf("Used space: %.2f KB\n", arena.offset / (float)KB(1));
-  printf("Remaining capacity: %.2f KB\n\n",
+  printf("Used space: %.3f KB\n", arena.offset / (float)KB(1));
+  printf("Remaining capacity: %.3f KB\n\n",
          (arena.capacity - arena.offset) / (float)KB(1));
 
   size_t k = 0;

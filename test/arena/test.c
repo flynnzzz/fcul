@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// #define AR_DEBUG_LOG
 #define TEST(name)                                                             \
   printf("Running %s... ", #name);                                             \
   fflush(stdout);
@@ -183,6 +184,66 @@ static void test_struct_alloc() {
   PASS();
 }
 
+static void test_various_allocs() {
+  TEST("test_various_allocs");
+
+  Arena stack;
+  ar_init(stack, KB(1));
+
+  int *i1 = ar_alloc(&stack, 1, int);
+  *i1 = 100;
+#ifdef AR_DEBUG_LOG
+  puts("\n1) int allocated");
+  ar_print(stack);
+#endif
+
+  Person *p1 = ar_alloc(&stack, 1, Person);
+  *p1 = make_person("mario", "mario");
+#ifdef AR_DEBUG_LOG
+  puts("2) Person allocated");
+  ar_print(stack);
+#endif
+
+  const char *string = ar_alloc(&stack, 201, char);
+  string = "";
+  printf("%s", string);
+#ifdef AR_DEBUG_LOG
+  puts("3) cstring allocated");
+  ar_print(stack);
+#endif
+
+  float *f1 = ar_alloc(&stack, 1, float);
+  *f1 = 9.0f;
+#ifdef AR_DEBUG_LOG
+  puts("\n4) float allocated");
+  ar_print(stack);
+#endif
+
+  double *arr = ar_alloc(&stack, 80, double);
+
+  if (!arr) {
+    puts("allocation failed");
+    return;
+  }
+  for (int i = 0; i < 80; i++)
+    arr[i] = (double)i;
+
+#ifdef AR_DEBUG_LOG
+  puts("\n5) double array allocated");
+  ar_print(stack);
+#endif
+
+  uptr *ptr = ar_alloc(&stack, 1, uptr);
+  *ptr = 1000L;
+
+#ifdef AR_DEBUG_LOG
+  puts("\n6) uintptr_t allocated");
+  ar_print(stack);
+#endif
+
+  PASS();
+}
+
 int main() {
   puts("=== Running Arena Tests ===\n");
 
@@ -193,6 +254,7 @@ int main() {
   test_arena_dyn_init();
   test_arena_dyn_alloc();
   test_struct_alloc();
+  test_various_allocs();
 
   puts("\n=== All Tests Completed ===");
 
