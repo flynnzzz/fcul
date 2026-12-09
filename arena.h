@@ -221,7 +221,7 @@ static inline int ar_clear(Arena *arena) {
 static inline void ar_print(const Arena arena) {
   const size_t rows = 23, cols = 33;
   const double div = arena.capacity / (double)(rows * cols);
-  const size_t scaled_offset = div == 0 ? INT64_MAX : arena.offset / div;
+  const size_t scaled_offset = div == 0 ? 0 : arena.offset / div;
 
   printf("Used space: %.3f KB\n", arena.offset / (float)KB(1));
   printf("Remaining capacity: %.3f KB\n\n",
