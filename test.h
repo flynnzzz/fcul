@@ -8,7 +8,7 @@
   fflush(stdout);
 #define PASS() puts(" > PASSED")
 
-#define testcase(case, ...)                                                        \
+#define testcase(case, ...)                                                    \
   static void test_##case (){                                                  \
       START_TEST("test_" #case);                                               \
       __VA_ARGS__                                                              \

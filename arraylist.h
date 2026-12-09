@@ -18,14 +18,18 @@
  * In functions which do not have a useful return value, a generic error
  * code of integer type will be returned instead.
  * On the other hand, if they do have a return value, and it is of generic `T`
- * type, a zero-initiated value of that type is returned. An out parameter
- * signaling generic error status will be accepted:
+ * type, a zero-initiated value of that type is returned.
+ * In such cases, an out parameter signaling error status is required.
+ *
+ * Generic failure indicators:
  * - AL_FAIL (0)
  * - AL_OK (1)
  *
  * If a function is instead expected to return a `size_t` type, a
  * failure can be identified by comparing the return value with the largest
- * possible representable number by the type:
+ * possible representable number by that type:
+ *
+ * `size_t` failure indicator:
  * - AL_SIZEFAIL (varies by architecture)
  *
  */
@@ -98,7 +102,7 @@ static inline size_t al_capacity(const void *array) {
 }
 
 /*
- * Frees an arraylist allocated with either `al_create()` or `al_init()`.
+ * Free an arraylist allocated with either `al_create()` or `al_init()`.
  *
  * It is strongly discouraged to use this function for anything but
  * "arraylists", as doing so will cause undefined behaviour.
@@ -112,7 +116,7 @@ static inline int al_free(void *array) {
 }
 
 /*
- * Sets items from `start` to `end` to `c`.
+ * Set items from `start` to `end` to `c`.
  */
 static inline void alH_set(void *array, int c, size_t start, size_t end,
                            size_t size) {
@@ -122,7 +126,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
 #define al_define(name, T)                                                     \
                                                                                \
   /*                                                                           \
-   * Allocates an empty arraylist of a specified `capacity`.                   \
+   * Allocate an empty arraylist of a specified `capacity`.                   \
    *                                                                           \
    * Returns `NULL` in case of failure.                                        \
    */                                                                          \
@@ -146,14 +150,14 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   }                                                                            \
                                                                                \
   /*                                                                           \
-   * Allocates an empty arraylist of `AL_INIT_CAPACITY`.                       \
+   * Allocate an empty arraylist of `AL_INIT_CAPACITY`.                       \
    *                                                                           \
    * Returns `NULL` in case of failure.                                        \
    */                                                                          \
   static inline T *al_init_##name() { return al_create_##name(0); }            \
                                                                                \
   /*                                                                           \
-   * Resizes the capacity of an arraylist by the specified amount.             \
+   * Resize the capacity of an arraylist by the specified amount.             \
    *                                                                           \
    * Shrinking the arraylist will permanently delete (if present) all items    \
    * past the new decrased capacity.                                           \
@@ -191,7 +195,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   }                                                                            \
                                                                                \
   /*                                                                           \
-   * Increases the capacity of an arraylist by `AL_GROWTH_FACTOR`.             \
+   * Increase the capacity of an arraylist by `AL_GROWTH_FACTOR`.             \
    *                                                                           \
    * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
@@ -207,7 +211,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   }                                                                            \
                                                                                \
   /*                                                                           \
-   * Appends the specified `item` to the tail of the arraylist.                \
+   * Append the specified `item` to the tail of the arraylist.                \
    *                                                                           \
    * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
@@ -235,7 +239,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   }                                                                            \
                                                                                \
   /*                                                                           \
-   * Inserts the specified `item` at `index`, automatically shifting           \
+   * Insert the specified `item` at `index`, automatically shifting           \
    * all items.                                                                \
    *                                                                           \
    * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
@@ -259,7 +263,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   }                                                                            \
                                                                                \
   /*                                                                           \
-   * Returns the index of the `item` if found.                                 \
+   * Return the index of the `item` if found.                                 \
    *                                                                           \
    * This function accepts a comparator callback, it can be set to `NULL` for  \
    * plain value comparison.                                                   \
@@ -282,7 +286,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   }                                                                            \
                                                                                \
   /*                                                                           \
-   * Removes and returns the item at the specified `index`.                    \
+   * Remove and returns the item at the specified `index`.                    \
    *                                                                           \
    * Returns `AL_TYPEFAIL(T)` if no item was found or in case an error was     \
    * encountered.                                                              \
@@ -310,7 +314,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   }                                                                            \
                                                                                \
   /*                                                                           \
-   * Removes and returns the first instance of the specified `item` in the     \
+   * Remove and returns the first instance of the specified `item` in the     \
    * arraylist.                                                                \
    *                                                                           \
    * This function accepts a comparator callback, it can be set to `NULL` for  \
@@ -337,7 +341,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   }                                                                            \
                                                                                \
   /*                                                                           \
-   * Removes all instances of the specified `item` in the arraylist.           \
+   * Remove all instances of the specified `item` in the arraylist.           \
    *                                                                           \
    * This function accepts a comparator callback, it can be set to `NULL` for  \
    * plain value comparison.                                                   \
@@ -377,7 +381,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   }                                                                            \
                                                                                \
   /*                                                                           \
-   * Removes and returns last item in the arraylist.                           \
+   * Remove and returns last item in the arraylist.                           \
    *                                                                           \
    * Returns `AL_TYPEFAIL(T)` in case of error.                                \
    */                                                                          \
@@ -397,7 +401,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   }                                                                            \
                                                                                \
   /*                                                                           \
-   * Prints the contents of an arraylist, followed by a newline separator.     \
+   * Print the contents of an arraylist, followed by a newline separator.     \
    *                                                                           \
    * Callback `int to_string(char* buf, size_t size, const T item)` should     \
    * write the string representation of a single item (max size `AL_PRINTBUF`) \
@@ -438,7 +442,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   }                                                                            \
                                                                                \
   /*                                                                           \
-   * Clears every item in the arraylist.                                       \
+   * Clear every item in the arraylist.                                       \
    *                                                                           \
    * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \
@@ -450,7 +454,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   }                                                                            \
                                                                                \
   /*                                                                           \
-   * Returns a shallow copy of `array` or `NULL` in case of failure.           \
+   * Return a shallow copy of `array` or `NULL` in case of failure.           \
    */                                                                          \
   static T *al_copy_##name(T array[]) {                                        \
     alH_nullguard(array, "NULL pointer", NULL);                                \
@@ -467,7 +471,7 @@ static inline void alH_set(void *array, int c, size_t start, size_t end,
   }                                                                            \
                                                                                \
   /*                                                                           \
-   * Swaps two items in the `array`.                                           \
+   * Swap two items in the `array`.                                           \
    *                                                                           \
    * Returns generic error codes `AL_OK` / `AL_FAIL`.                          \
    */                                                                          \

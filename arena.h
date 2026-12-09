@@ -2,6 +2,7 @@
  * arena.h
  *
  * Arena allocator interface.
+ *
  */
 
 #ifndef FCUL_ARENA_H
@@ -42,6 +43,11 @@ typedef struct fcul_arena {
     }                                                                          \
   } while (0)
 
+/*
+* Align `current` up to a power of two defined by `alignment`.
+*
+* *Aborts* the program on failure.
+*/
 static inline uptr arenaH_align(uptr current, uptr alignment) {
   if (alignment == 0 || (alignment - 1) & alignment) {
     arenaH_log("alignment must be a power of two different than zero");
@@ -50,17 +56,32 @@ static inline uptr arenaH_align(uptr current, uptr alignment) {
   return (current + (alignment - 1)) & ~(alignment - 1);
 }
 
+/*
+* Initialize an `arena: Arena` variable in global scope
+*
+* `arena` must not be already declared.
+*/
 #define arena_init_glob(arena, cap)                                            \
-  static byte pool_##arena[cap] = {0};                                         \
+  static byte fcul_glob_pool_##arena[cap] = {0};                                         \
   static Arena arena = {                                                       \
-      ._pool = pool_##arena, .capacity = cap, .offset = 0, .dynamic = false}
+      ._pool = fcul_glob_pool_##arena, .capacity = cap, .offset = 0, .dynamic = false}
 
+/*
+* Initialize an `arena: Arena` variable in the local function scope.
+*
+* `arena` is expected to be already declared.
+*/
 #define arena_init(arena, cap)                                                 \
-  static byte pool_##arena[cap] = {0};                                         \
+  byte fcul_local_pool_##arena[cap] = {0};                                         \
   arena = (Arena) {                                                            \
-    ._pool = pool_##arena, .capacity = cap, .offset = 0, .dynamic = false      \
+    ._pool = fcul_local_pool_##arena, .capacity = cap, .offset = 0, .dynamic = false      \
   }
 
+/*
+* Initialize an arena dynamically in the heap.
+*
+* Returns `NULL` on failure.
+*/
 static Arena *arena_dynit(size_t capacity) {
   Arena *arena = (Arena *)malloc(sizeof(Arena));
   if (!arena) {
@@ -81,13 +102,21 @@ static Arena *arena_dynit(size_t capacity) {
   return arena;
 }
 
-static inline void ar_destroy(Arena *arena) {
+/*
+* `Arena` instance deconstructor.
+*/
+static inline void arena_destroy(Arena *arena) {
   if (arena->dynamic) {
     free(arena->_pool);
     free(arena);
   }
 }
 
+/*
+* Allocate `n` bytes from `arena` without alignment.
+*
+* Returns `NULL` on failure.
+*/
 static void *arena_alloc_raw(Arena *arena, size_t n) {
   arenaH_nullguard(arena, "NULL pointer", NULL);
 
@@ -106,6 +135,11 @@ static void *arena_alloc_raw(Arena *arena, size_t n) {
   return (void *)current;
 }
 
+/*
+* Allocate `n` bytes from `arena` with the provided `alignment`.
+*
+* Returns `NULL` on failure.
+*/
 static void *arena_alloc_align(Arena *arena, size_t n, size_t alignment) {
   arenaH_nullguard(arena, "NULL pointer", NULL);
 
@@ -132,9 +166,21 @@ static void *arena_alloc_align(Arena *arena, size_t n, size_t alignment) {
   return (void *)aligned;
 }
 
+/*
+* Allocate `n` bytes from `arena` for type `T`.
+*
+* Returns `NULL` on failure.
+*/
 #define arena_alloc(arena, n, T)                                               \
   arena_alloc_align(arena, (n) * sizeof(T), alignof(T))
 
+/*
+* Free `n` bytes from `arena`.
+*
+* Warning: this function does not take into account alignment.
+*
+* Returns `ARENA_FAIL` on failure.
+*/
 static inline int arena_rewind(Arena *arena, size_t n) {
   arenaH_nullguard(arena, "NULL pointer", ARENA_FAIL);
 
@@ -144,6 +190,11 @@ static inline int arena_rewind(Arena *arena, size_t n) {
   return ARENA_OK;
 }
 
+/*
+* Free all bytes from `arena`.
+*
+* Returns `ARENA_FAIL` on failure.
+*/
 static inline int arena_clear(Arena *arena) {
   arenaH_nullguard(arena, "NULL pointer", ARENA_FAIL);
   memset(arena->_pool, 0, arena->offset);
@@ -151,6 +202,9 @@ static inline int arena_clear(Arena *arena) {
   return ARENA_OK;
 }
 
+/*
+* Print a graphical representation of `arena` to the console.
+*/
 static inline void arena_print(const Arena arena) {
   const size_t rows = 23, cols = 33;
   const float div = arena.capacity / (float)(rows * cols);

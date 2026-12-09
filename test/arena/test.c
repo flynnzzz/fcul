@@ -84,7 +84,7 @@ testcase(
   assert(dyn->capacity == 1000000);
   assert(dyn->offset == 0);
 
-  ar_destroy(dyn);
+  arena_destroy(dyn);
 )
 
 testcase(
@@ -104,7 +104,7 @@ testcase(
   *b = 20;
   *c = 30;
 
-  ar_destroy(dyn);
+  arena_destroy(dyn);
 
 #ifdef AR_DEBUG_LOG
   printf("dyb alloc: %d, %d, %d\n", *a, *b, *c);
@@ -114,7 +114,7 @@ testcase(
 testcase(
   struct_alloc,
   Arena stack;
-  arena_init(stack, MB(10));
+  arena_init(stack, MB(1));
 
   int *i1 = arena_alloc(&stack, 1, int);
   assert(stack.offset == sizeof(int));
