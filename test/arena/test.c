@@ -220,6 +220,7 @@ testcase(
 )
 
 tst_execute(
+  "Arena",
   test_arena_global_init();
   test_arena_global_alloc();
   test_arena_stack_init();

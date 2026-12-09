@@ -5,7 +5,7 @@
 testcase
 (
   testing_test,
-  puts("testing the test case header");
+  puts("\ntesting the test case header");
 )
 
 testcase
@@ -27,6 +27,7 @@ testcase
 )
 
 tst_execute(
+  "Testing",
   test_testing_test();
   test_printf();
   test_additon();

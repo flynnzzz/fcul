@@ -15,9 +15,9 @@
       PASS();                                                                  \
 }
 
-#define tst_execute(...)\
+#define tst_execute(name, ...)\
 int main() {\
-  puts("=== Running Arena Tests ===\n"); \
+  puts("=== Running " name " Tests ===\n"); \
   __VA_ARGS__ \
   puts("\n=== All Tests Completed ==="); \
   return 0;\
