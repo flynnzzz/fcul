@@ -8,9 +8,7 @@
   fflush(stdout);
 #define PASS() puts(" > PASSED")
 
-#define FCUL_MAX_TEST_CASES 2048
-
-#define test(case, ...)                                                        \
+#define testcase(case, ...)                                                        \
   static void test_##case (){                                                  \
       START_TEST("test_" #case);                                               \
       __VA_ARGS__                                                              \
