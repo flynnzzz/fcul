@@ -38,6 +38,7 @@
 #define FCUL_ARRAYLIST_H
 
 #include <stddef.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -49,7 +50,7 @@
 
 #define ARRAYLIST_FAIL 0
 #define ARRAYLIST_OK 1
-#define ARRAYLIST_SIZEFAIL (~(size_t)0)
+#define ARRAYLIST_SIZEFAIL SIZE_MAX
 #define ARRAYLIST_TYPEFAIL(T) ((T){0})
 
 #ifdef FCUL_ARRAYLIST_IMPL

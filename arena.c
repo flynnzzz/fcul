@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define ARRAY_SIZE 300
+#define ARRAY_SIZE 365
 
 typedef uint64_t u64;
 
