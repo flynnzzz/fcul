@@ -1,7 +1,7 @@
 # fcul: my own C utils library
 
 Yet another C "standard library", developed for learning purposes as well as personal use.
-Composed of single header `stb style` modules, each file is self sustaining as they need no external dependencies other than libc.
+It is composed of single header `stb style` modules, each file is self sufficient as they need no external dependencies other than libc.
 
 ## Contents
 
