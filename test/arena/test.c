@@ -1,13 +1,10 @@
 #include "../../arena.h"
+#include "../../test.h"
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 // #define AR_DEBUG_LOG
-#define TEST(name)                                                             \
-  printf("Running %s... ", #name);                                             \
-  fflush(stdout);
-#define PASS() printf(" > PASSED\n")
 
 typedef struct person_t {
   const char *name, *surname;
@@ -27,18 +24,15 @@ static inline void print_person(const Person p) {
 }
 
 arena_init_glob(Glob, KB(1));
-static void test_arena_global_init() {
-  TEST("test_arena_global_init");
 
+testcase(
+  arena_global_init,
   assert(Glob.capacity == 1000);
   assert(Glob.offset == 0);
+)
 
-  PASS();
-}
-
-static void test_arena_global_alloc() {
-  TEST("test_arena_global_alloc");
-
+testcase(
+  arena_global_alloc,
   int *d = arena_alloc(&Glob, 1, int);
   assert(Glob.offset == 4);
   int *e = arena_alloc(&Glob, 1, int);
@@ -53,24 +47,18 @@ static void test_arena_global_alloc() {
 #ifdef AR_DEBUG_LOG
   printf("global alloc: %d, %d, %d\n", *d, *e, *f);
 #endif
+)
 
-  PASS();
-}
-
-static void test_arena_stack_init() {
-  TEST("test_arena_stack_init");
-
+testcase(
+  arena_stack_init,
   Arena stck;
   arena_init(stck, KB(2));
   assert(stck.capacity == 2000);
   assert(stck.offset == 0);
+)
 
-  PASS();
-}
-
-static void test_arena_stack_alloc() {
-  TEST("test_arena_stack_alloc");
-
+testcase(
+  arena_stack_alloc,
   Arena stck;
   arena_init(stck, KB(2));
 
@@ -88,25 +76,19 @@ static void test_arena_stack_alloc() {
 #ifdef AR_DEBUG_LOG
   printf("stack alloc: %d, %d, %d\n", *d, *e, *f);
 #endif
+)
 
-  PASS();
-}
-
-static void test_arena_dyn_init() {
-  TEST("test_arena_dyn_init");
-
+testcase(
+  arena_dyn_init,
   Arena *dyn = arena_dynit(MB(1));
   assert(dyn->capacity == 1000000);
   assert(dyn->offset == 0);
 
   ar_destroy(dyn);
+)
 
-  PASS();
-}
-
-static void test_arena_dyn_alloc() {
-  TEST("test_arena_dyn_alloc");
-
+testcase(
+  arena_dyn_alloc,
   Arena *dyn = arena_dynit(MB(1));
   assert(dyn->capacity == 1000000);
   assert(dyn->offset == 0);
@@ -127,12 +109,10 @@ static void test_arena_dyn_alloc() {
 #ifdef AR_DEBUG_LOG
   printf("dyb alloc: %d, %d, %d\n", *a, *b, *c);
 #endif
+)
 
-  PASS();
-}
-static void test_struct_alloc() {
-  TEST("test_struct_alloc");
-
+testcase(
+  struct_alloc,
   Arena stack;
   arena_init(stack, MB(10));
 
@@ -180,13 +160,10 @@ static void test_struct_alloc() {
   print_person(*p2);
   print_person(*p3);
 #endif
+)
 
-  PASS();
-}
-
-static void test_various_allocs() {
-  TEST("test_various_allocs");
-
+testcase(
+  various_allocs,
   Arena stack;
   arena_init(stack, KB(1));
 
@@ -240,13 +217,9 @@ static void test_various_allocs() {
   puts("\n6) uintptr_t allocated");
   ar_print(stack);
 #endif
+)
 
-  PASS();
-}
-
-int main() {
-  puts("=== Running Arena Tests ===\n");
-
+tst_execute(
   test_arena_global_init();
   test_arena_global_alloc();
   test_arena_stack_init();
@@ -255,8 +228,4 @@ int main() {
   test_arena_dyn_alloc();
   test_struct_alloc();
   test_various_allocs();
-
-  puts("\n=== All Tests Completed ===");
-
-  return 0;
-}
+)
