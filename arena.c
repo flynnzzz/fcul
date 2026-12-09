@@ -32,8 +32,8 @@ typedef struct schemat {
 static Table make_table(Arena *arena, const char *name, char id[], const Date date) {
   Table t = (Table){.name = name, .creation_date = date};
   strncpy(t.id, id, 11);
-  t.rows = arena_alloc(arena, 10, char *);
-  t.columns = arena_alloc(arena, 10, char *);
+  t.rows = ar_alloc(arena, 10, char *);
+  t.columns = ar_alloc(arena, 10, char *);
   return t;
 }
 
@@ -47,7 +47,7 @@ static Schema make_schema(Arena *arena, const char *name, char id[],
   strncpy(new.id, id, 10);
   new.id[10] = '\0';
 
-  new.tables = arena_alloc(arena, 10, Table);
+  new.tables = ar_alloc(arena, 10, Table);
   for (int i = 0; i < 10; i++) {
     new.tables[i] =
         make_table(arena, "New Table", "0987654321", (Date){2026, 1, 1});
@@ -76,7 +76,7 @@ static inline void print_schema(Schema s) {
 
 int main() {
   Arena arena;
-  arena_init(arena, MB(1));
+  ar_init(arena, MB(1));
 
   Schema data[ARRAY_SIZE];
   for (int i = 0; i < ARRAY_SIZE; i++) {
@@ -85,15 +85,15 @@ int main() {
 
   puts("->Example Schema");
   print_schema(data[90]);
-  arena_print(arena);
+  ar_print(arena);
 
-  arena_rewind(&arena, KB(10));
+  ar_rewind(&arena, KB(10));
   puts("\nRewinding 10 KB:");
-  arena_print(arena);
+  ar_print(arena);
 
-  arena_clear(&arena);
+  ar_clear(&arena);
   puts("\nClearing:");
-  arena_print(arena);
+  ar_print(arena);
 
   return 0;
 }
