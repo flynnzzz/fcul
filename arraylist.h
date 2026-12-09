@@ -34,6 +34,9 @@
 #define FCUL_ARRAYLIST_H
 
 #include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 #define AL_INIT_CAPACITY 32
 #define AL_GROWTH_FACTOR 2
@@ -63,7 +66,7 @@
 #define alH_skiphead(head) ((void *)((al_head *)(head) + 1))
 #define alH_head(array) ((al_head *)(array) - 1)
 
-typedef struct fcul_al_head_t {
+typedef struct fcul_al_head {
   size_t length, capacity;
 } al_head;
 

@@ -14,9 +14,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define AR_FAIL 0
-#define AR_OK 1
-#define AR_MAXSIZE (~(size_t)0)
+#define ARENA_FAIL 0
+#define ARENA_OK 1
+#define ARENA_MAXSIZE (~(size_t)0)
 
 #define KB(n) ((size_t)(n) * 1000)
 #define MB(n) ((size_t)(n) * 1000000)
@@ -25,52 +25,52 @@
 typedef unsigned char byte;
 typedef uintptr_t uptr;
 
-typedef struct fcul_arena_t {
+typedef struct fcul_arena {
   byte *_pool;
   size_t offset, capacity;
   bool dynamic;
 } Arena;
 
-#define arH_log(message)                                                       \
+#define arenaH_log(message)                                                    \
   (fprintf(stderr, "line %d, %s: %s\n", __LINE__, __func__, message))
 
-#define arH_nullguard(pointer, message, errcode)                               \
+#define arenaH_nullguard(pointer, message, errcode)                            \
   do {                                                                         \
     if (pointer == NULL) {                                                     \
-      arH_log(message);                                                        \
+      arenaH_log(message);                                                     \
       return errcode;                                                          \
     }                                                                          \
   } while (0)
 
-static inline uptr arH_align(uptr current, uptr alignment) {
+static inline uptr arenaH_align(uptr current, uptr alignment) {
   if (alignment == 0 || (alignment - 1) & alignment) {
-    arH_log("alignment must be a power of two different than zero");
+    arenaH_log("alignment must be a power of two different than zero");
     exit(1);
   }
   return (current + (alignment - 1)) & ~(alignment - 1);
 }
 
-#define ar_init_glob(arena, cap)                                               \
+#define arena_init_glob(arena, cap)                                            \
   static byte pool_##arena[cap] = {0};                                         \
   static Arena arena = {                                                       \
       ._pool = pool_##arena, .capacity = cap, .offset = 0, .dynamic = false}
 
-#define ar_init(arena, cap)                                                    \
+#define arena_init(arena, cap)                                                 \
   static byte pool_##arena[cap] = {0};                                         \
   arena = (Arena) {                                                            \
     ._pool = pool_##arena, .capacity = cap, .offset = 0, .dynamic = false      \
   }
 
-static Arena *ar_dynit(size_t capacity) {
+static Arena *arena_dynit(size_t capacity) {
   Arena *arena = (Arena *)malloc(sizeof(Arena));
   if (!arena) {
-    arH_log("arena allocation failed");
+    arenaH_log("arena allocation failed");
     return NULL;
   }
 
   arena->_pool = (byte *)calloc(capacity, 1);
   if (!arena->_pool) {
-    arH_log("memory allocation failed");
+    arenaH_log("memory allocation failed");
     free(arena);
     return NULL;
   }
@@ -88,16 +88,16 @@ static inline void ar_destroy(Arena *arena) {
   }
 }
 
-static void *ar_alloc_raw(Arena *arena, size_t n) {
-  arH_nullguard(arena, "NULL pointer", NULL);
+static void *arena_alloc_raw(Arena *arena, size_t n) {
+  arenaH_nullguard(arena, "NULL pointer", NULL);
 
   if (arena->capacity - arena->offset < n) {
-    arH_log("maximum capacity reached");
+    arenaH_log("maximum capacity reached");
     return NULL;
   }
 
-  if (AR_MAXSIZE - (size_t)arena->_pool <= arena->offset) {
-    arH_log("allocation overflow");
+  if (ARENA_MAXSIZE - (size_t)arena->_pool <= arena->offset) {
+    arenaH_log("allocation overflow");
     return NULL;
   }
 
@@ -106,25 +106,25 @@ static void *ar_alloc_raw(Arena *arena, size_t n) {
   return (void *)current;
 }
 
-static void *ar_alloc_align(Arena *arena, size_t n, size_t alignment) {
-  arH_nullguard(arena, "NULL pointer", NULL);
+static void *arena_alloc_align(Arena *arena, size_t n, size_t alignment) {
+  arenaH_nullguard(arena, "NULL pointer", NULL);
 
   if (alignment == 0 || (alignment - 1) & alignment) {
-    arH_log("alignment must be a power of two different than zero");
+    arenaH_log("alignment must be a power of two different than zero");
     return NULL;
   }
 
-  if (AR_MAXSIZE - (size_t)arena->_pool <= arena->offset) {
-    arH_log("allocation overflow");
+  if (ARENA_MAXSIZE - (size_t)arena->_pool <= arena->offset) {
+    arenaH_log("allocation overflow");
     return NULL;
   }
 
   uptr current = (uptr)(arena->_pool + arena->offset);
-  uptr aligned = arH_align(current, alignment);
+  uptr aligned = arenaH_align(current, alignment);
   uptr padding = aligned - current;
 
   if (arena->capacity - arena->offset < padding + n) {
-    arH_log("maximum capacity reached");
+    arenaH_log("maximum capacity reached");
     return NULL;
   }
 
@@ -132,25 +132,26 @@ static void *ar_alloc_align(Arena *arena, size_t n, size_t alignment) {
   return (void *)aligned;
 }
 
-#define ar_alloc(arena, n, T) ar_alloc_align(arena, (n) * sizeof(T), alignof(T))
+#define arena_alloc(arena, n, T)                                               \
+  arena_alloc_align(arena, (n) * sizeof(T), alignof(T))
 
-static inline int ar_rewind(Arena *arena, size_t n) {
-  arH_nullguard(arena, "NULL pointer", AR_FAIL);
+static inline int arena_rewind(Arena *arena, size_t n) {
+  arenaH_nullguard(arena, "NULL pointer", ARENA_FAIL);
 
   n = arena->offset < n ? arena->offset : n;
   memset(arena->_pool + arena->offset - n, 0, n);
   arena->offset -= n;
-  return AR_OK;
+  return ARENA_OK;
 }
 
-static inline int ar_clear(Arena *arena) {
-  arH_nullguard(arena, "NULL pointer", AR_FAIL);
+static inline int arena_clear(Arena *arena) {
+  arenaH_nullguard(arena, "NULL pointer", ARENA_FAIL);
   memset(arena->_pool, 0, arena->offset);
   arena->offset = 0;
-  return AR_OK;
+  return ARENA_OK;
 }
 
-static inline void ar_print(const Arena arena) {
+static inline void arena_print(const Arena arena) {
   const size_t rows = 23, cols = 33;
   const float div = arena.capacity / (float)(rows * cols);
   const size_t scaled_offset = arena.offset / div;

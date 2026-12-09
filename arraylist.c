@@ -19,25 +19,47 @@ static inline int str_to_str(char *buff, size_t size, const char *item) {
 
 int main() {
   int *array = al_init_int();
-  al_push_int(&array, 100);
-  al_push_int(&array, 200);
+  al_push_int(&array, -3);
+  al_push_int(&array, -2);
+  al_push_int(&array, -1);
+  al_push_int(&array, 0);
+  al_push_int(&array, 1);
+  al_push_int(&array, 2);
+  al_push_int(&array, 3);
+  al_push_int(&array, 4);
+  puts("-> int arraylist:");
   al_print_int(array, int_to_str);
 
   char **words = al_init_str();
   al_push_str(&words, "hello");
-  al_push_str(&words, "world");
+  al_push_str(&words, "world!");
+  puts("-> cstring arraylist:");
   al_print_str(words, str_to_str);
 
   char *string = al_init_char();
   al_push_char(&string, 'h');
+  al_push_char(&string, 'e');
+  al_push_char(&string, 'l');
+  al_push_char(&string, 'l');
+  al_push_char(&string, 'o');
+  al_push_char(&string, ',');
+  al_push_char(&string, ' ');
   al_push_char(&string, 'w');
+  al_push_char(&string, 'o');
+  al_push_char(&string, 'r');
+  al_push_char(&string, 'l');
+  al_push_char(&string, 'd');
+  al_push_char(&string, '!');
+  al_push_char(&string, '\0');
+  puts("-> char arraylist:");
   al_print_char(string, char_to_str);
+  puts("-> printing as string:");
+  puts(string);
 
+  puts("-> void* arraylist:");
   void **opaque = al_init_void();
-  al_push_void(&opaque, array);
-  al_push_void(&opaque, words);
-  al_push_void(&opaque, string);
   al_push_void(&opaque, opaque);
+  al_push_void(&opaque, main);
   al_print_void(opaque, NULL);
 
   al_free(array);
