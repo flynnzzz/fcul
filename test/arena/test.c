@@ -219,6 +219,22 @@ testcase(
 #endif
 )
 
+testcase(
+  arena_destroy,
+  Arena a;
+  ar_init(a, KB(1));
+  ar_alloc(&a, 10, int);
+  assert(ar_destroy(&a) == ARENA_FAIL);
+
+  Arena * b = ar_dynit(KB(1));
+  assert(ar_destroy(b) == ARENA_OK);
+  b = ar_dynit(KB(1));
+  ar_alloc(b, 10, double);
+  ar_alloc(b, 7, long);
+  ar_alloc(b, 11, unsigned);
+  assert(ar_destroy(b) == ARENA_OK);
+)
+
 tst_execute(
   "Arena",
   test_arena_global_init();
@@ -229,4 +245,5 @@ tst_execute(
   test_arena_dyn_alloc();
   test_struct_alloc();
   test_various_allocs();
+  test_arena_destroy();
 )
