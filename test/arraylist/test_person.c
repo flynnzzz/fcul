@@ -88,7 +88,7 @@ static void test_empty_array() {
 
   assert(array != NULL);
   assert(al_length(array) == 0);
-  assert(al_capacity(array) == AL_INIT_CAPACITY);
+  assert(al_capacity(array) == ARRAYLIST_INIT_CAPACITY);
 
   assert(al_free(array));
   PASS();
@@ -103,12 +103,12 @@ static void test_new_array() {
 
   array = al_create_T(0);
   assert(al_length(array) == 0);
-  assert(al_capacity(array) >= AL_INIT_CAPACITY);
+  assert(al_capacity(array) >= ARRAYLIST_INIT_CAPACITY);
   assert(al_free(array));
 
-  array = al_create_T(AL_INIT_CAPACITY);
+  array = al_create_T(ARRAYLIST_INIT_CAPACITY);
   assert(al_length(array) == 0);
-  assert(al_capacity(array) >= AL_INIT_CAPACITY);
+  assert(al_capacity(array) >= ARRAYLIST_INIT_CAPACITY);
   assert(al_free(array));
 
   array = al_create_T(44);
@@ -145,7 +145,7 @@ static void test_push_capacity_growth() {
 
   T *array = al_init_T();
 
-  for (size_t i = 0; i < AL_INIT_CAPACITY; i++) {
+  for (size_t i = 0; i < ARRAYLIST_INIT_CAPACITY; i++) {
     T p = make_person((int)i);
     al_push_T(&array, p);
     assert(al_length(array) == i + 1);
@@ -153,7 +153,7 @@ static void test_push_capacity_growth() {
   }
 
   size_t original_capacity = al_capacity(array);
-  for (size_t i = AL_INIT_CAPACITY; i < AL_INIT_CAPACITY + 10; i++) {
+  for (size_t i = ARRAYLIST_INIT_CAPACITY; i < ARRAYLIST_INIT_CAPACITY + 10; i++) {
     T p = make_person((int)i);
     al_push_T(&array, p);
     assert(al_length(array) == i + 1);
@@ -376,18 +376,18 @@ static void test_capacity_boundary() {
   T *array = al_init_T();
 
   // Insert many elements to near capacity
-  for (size_t i = 0; i < AL_INIT_CAPACITY - 1; i++) {
+  for (size_t i = 0; i < ARRAYLIST_INIT_CAPACITY - 1; i++) {
     al_push_T(&array, make_person((int)i));
   }
 
-  assert(al_length(array) == AL_INIT_CAPACITY - 1);
-  assert(al_capacity(array) >= AL_INIT_CAPACITY);
+  assert(al_length(array) == ARRAYLIST_INIT_CAPACITY - 1);
+  assert(al_capacity(array) >= ARRAYLIST_INIT_CAPACITY);
 
   // Insert one more to trigger growth
-  al_push_T(&array, make_person(AL_INIT_CAPACITY - 1));
+  al_push_T(&array, make_person(ARRAYLIST_INIT_CAPACITY - 1));
 
-  assert(al_length(array) == AL_INIT_CAPACITY);
-  assert(al_capacity(array) >= AL_INIT_CAPACITY);
+  assert(al_length(array) == ARRAYLIST_INIT_CAPACITY);
+  assert(al_capacity(array) >= ARRAYLIST_INIT_CAPACITY);
 
   assert(al_free(array));
   PASS();
@@ -504,7 +504,7 @@ static void test_empty_value_removal() {
   TEST("test_empty_value_removal");
 
   T *array = al_init_T();
-  T zero = AL_TYPEFAIL(T);
+  T zero = ARRAYLIST_TYPEFAIL(T);
 
   al_push_T(&array, zero);
   al_push_T(&array, people[0]);
@@ -630,11 +630,11 @@ static void test_all_functions_used() {
 
   T *array = al_init_T();
   assert(al_length(array) == 0);
-  assert(al_capacity(array) == AL_INIT_CAPACITY);
+  assert(al_capacity(array) == ARRAYLIST_INIT_CAPACITY);
 
   T *array2 = al_create_T(0);
   assert(al_length(array2) == 0);
-  assert(al_capacity(array2) == AL_INIT_CAPACITY);
+  assert(al_capacity(array2) == ARRAYLIST_INIT_CAPACITY);
 
   T p99 = make_person(99);
   al_push_T(&array, p99);
@@ -679,8 +679,8 @@ static void test_create_large_number() {
 static void test_nullptr_guard() {
   TEST("test_nullptr_guard");
 
-  assert(al_length(NULL) == AL_SIZEFAIL);
-  assert(al_capacity(NULL) == AL_SIZEFAIL);
+  assert(al_length(NULL) == ARRAYLIST_SIZEFAIL);
+  assert(al_capacity(NULL) == ARRAYLIST_SIZEFAIL);
 
   PASS();
 }
@@ -835,18 +835,18 @@ static void test_insert_fail() {
 
   assert(al_length(array) == 4);
 
-  assert(al_insert_T(&array, 999, make_person(0)) == AL_FAIL);
+  assert(al_insert_T(&array, 999, make_person(0)) == ARRAYLIST_FAIL);
   assert(al_length(array) == 4);
   assert(person_eq(array[0], p100));
   assert(person_eq(array[1], p200));
   assert(person_eq(array[2], p300));
   assert(person_eq(array[3], p400));
 
-  assert(al_insert_T(NULL, 0, make_person(0)) == AL_FAIL);
+  assert(al_insert_T(NULL, 0, make_person(0)) == ARRAYLIST_FAIL);
   assert(al_length(array) == 4);
 
   T *nullarray = NULL;
-  assert(al_insert_T(&nullarray, 0, make_person(0)) == AL_FAIL);
+  assert(al_insert_T(&nullarray, 0, make_person(0)) == ARRAYLIST_FAIL);
 
   assert(al_free(array));
   PASS();
@@ -930,7 +930,7 @@ static void test_remove_all_same() {
 #ifdef AL_TEST_LOG
   puts("");
   for (size_t i = al_length(array); i < al_capacity(array); i++) {
-    char buf[AL_MAXBUF];
+    char buf[ARRAYLIST_MAXBUF];
     person_to_string(array[i], buf);
     printf("array[%zu]: %s\n", i, buf);
   }
@@ -979,18 +979,18 @@ static void test_grow_basic() {
   T p90 = make_person(90);
   T p91 = make_person(91);
 
-  for (size_t i = 0; i < AL_INIT_CAPACITY; i++) {
+  for (size_t i = 0; i < ARRAYLIST_INIT_CAPACITY; i++) {
     al_push_T(&array, p90);
   }
-  assert(al_length(array) == AL_INIT_CAPACITY);
-  assert(al_capacity(array) == AL_INIT_CAPACITY);
+  assert(al_length(array) == ARRAYLIST_INIT_CAPACITY);
+  assert(al_capacity(array) == ARRAYLIST_INIT_CAPACITY);
 
   al_push_T(&array, p91);
-  assert(al_length(array) == AL_INIT_CAPACITY + 1);
-  assert(al_capacity(array) == AL_GROWTH_FACTOR * AL_INIT_CAPACITY);
+  assert(al_length(array) == ARRAYLIST_INIT_CAPACITY + 1);
+  assert(al_capacity(array) == ARRAYLIST_GROWTH_FACTOR * ARRAYLIST_INIT_CAPACITY);
 
   size_t j;
-  for (j = 0; j < AL_INIT_CAPACITY; j++) {
+  for (j = 0; j < ARRAYLIST_INIT_CAPACITY; j++) {
     assert(person_eq(array[j], p90));
   }
   assert(person_eq(array[j], p91));
@@ -999,7 +999,7 @@ static void test_grow_basic() {
 #ifdef AL_TEST_LOG
   puts("");
   for (size_t i = 0; i < al_length(array); i++) {
-    char buf[AL_MAXBUF];
+    char buf[ARRAYLIST_MAXBUF];
     person_to_string(array[i], buf);
     printf("array[%zu]: %s\n", i, buf);
   }
@@ -1014,21 +1014,21 @@ static void test_grow_manual() {
 
   T *array = al_init_T();
   assert(al_length(array) == 0);
-  assert(al_capacity(array) == AL_INIT_CAPACITY);
+  assert(al_capacity(array) == ARRAYLIST_INIT_CAPACITY);
 
   assert(al_grow_T(&array));
   assert(al_length(array) == 0);
-  assert(al_capacity(array) == AL_GROWTH_FACTOR * AL_INIT_CAPACITY);
+  assert(al_capacity(array) == ARRAYLIST_GROWTH_FACTOR * ARRAYLIST_INIT_CAPACITY);
 
   assert(al_grow_T(&array));
   assert(al_length(array) == 0);
-  assert(al_capacity(array) == 2 * AL_GROWTH_FACTOR * AL_INIT_CAPACITY);
+  assert(al_capacity(array) == 2 * ARRAYLIST_GROWTH_FACTOR * ARRAYLIST_INIT_CAPACITY);
 
   assert(al_grow_T(&array));
   assert(al_length(array) == 0);
-  assert(al_capacity(array) == 4 * AL_GROWTH_FACTOR * AL_INIT_CAPACITY);
+  assert(al_capacity(array) == 4 * ARRAYLIST_GROWTH_FACTOR * ARRAYLIST_INIT_CAPACITY);
 
-  assert(al_grow_T(NULL) == AL_FAIL);
+  assert(al_grow_T(NULL) == ARRAYLIST_FAIL);
 
   assert(al_free(array));
   PASS();
@@ -1039,7 +1039,7 @@ static void test_resize_basic() {
 
   T *array = al_init_T();
   assert(al_length(array) == 0);
-  assert(al_capacity(array) == AL_INIT_CAPACITY);
+  assert(al_capacity(array) == ARRAYLIST_INIT_CAPACITY);
 
   assert(al_resize_T(&array, 10));
   assert(al_length(array) == 0);
@@ -1073,28 +1073,28 @@ static void test_resize_edge_cases() {
 
   T *arr = al_init_T();
   assert(al_length(arr) == 0);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
-  assert(al_resize_T(&arr, -1) == AL_FAIL);
+  assert(al_resize_T(&arr, -1) == ARRAYLIST_FAIL);
   assert(al_length(arr) == 0);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
-  assert(al_resize_T(&arr, alH_maxcap(T)) == AL_FAIL);
+  assert(al_resize_T(&arr, alH_maxcap(T)) == ARRAYLIST_FAIL);
   assert(al_length(arr) == 0);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
-  assert(al_resize_T(NULL, alH_maxcap(T)) == AL_FAIL);
+  assert(al_resize_T(NULL, alH_maxcap(T)) == ARRAYLIST_FAIL);
   assert(al_length(arr) == 0);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   T *nullarr = NULL;
-  assert(al_resize_T(&nullarr, alH_maxcap(T)) == AL_FAIL);
+  assert(al_resize_T(&nullarr, alH_maxcap(T)) == ARRAYLIST_FAIL);
   assert(al_length(arr) == 0);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   assert(al_resize_T(&arr, 0));
   assert(al_length(arr) == 0);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   assert(al_resize_T(&arr, 1));
   assert(al_length(arr) == 0);
@@ -1109,7 +1109,7 @@ static void test_resize_edge_cases() {
 
   assert(al_resize_T(&arr, 0));
   assert(al_length(arr) == 3);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   assert(al_push_T(&arr, make_person(100)));
   assert(al_push_T(&arr, make_person(101)));
@@ -1125,18 +1125,18 @@ static void test_clear() {
 
   T *arr = al_init_T();
   assert(al_length(arr) == 0);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   T p = make_person(100);
   for (size_t i = 0; i < 100; i++) {
     assert(al_push_T(&arr, p));
   }
   assert(al_length(arr) == 100);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY * 2 * 2);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY * 2 * 2);
 
   assert(al_clear_T(arr));
   assert(al_length(arr) == 0);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY * 2 * 2);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY * 2 * 2);
 
   for (size_t i = 0; i < al_capacity(arr); i++) {
     assert(person_is_zero(arr[i]));
@@ -1153,7 +1153,7 @@ static void test_contains() {
 
   T *arr = al_init_T();
   assert(al_length(arr) == 0);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   T p100 = make_person(100);
   T p101 = make_person(101);
@@ -1166,16 +1166,16 @@ static void test_contains() {
   assert(al_push_T(&arr, p103));
 
   assert(al_length(arr) == 4);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   assert(al_contains_T(arr, p100, NULL) == 0);
   assert(al_contains_T(arr, p101, NULL) == 1);
   assert(al_contains_T(arr, p102, NULL) == 2);
   assert(al_contains_T(arr, p103, NULL) == 3);
 
-  assert(al_contains_T(arr, make_person(0), NULL) == AL_SIZEFAIL);
-  assert(al_contains_T(arr, make_person(1), NULL) == AL_SIZEFAIL);
-  assert(al_contains_T(arr, make_person(2), NULL) == AL_SIZEFAIL);
+  assert(al_contains_T(arr, make_person(0), NULL) == ARRAYLIST_SIZEFAIL);
+  assert(al_contains_T(arr, make_person(1), NULL) == ARRAYLIST_SIZEFAIL);
+  assert(al_contains_T(arr, make_person(2), NULL) == ARRAYLIST_SIZEFAIL);
 
   assert(al_contains_T(arr, make_person(0), reverse_cmp) == 0);
   assert(al_contains_T(arr, make_person(1), reverse_cmp) == 0);
@@ -1193,7 +1193,7 @@ static void test_copy() {
 
   T *arr = al_init_T();
   assert(al_length(arr) == 0);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   T p100 = make_person(100);
   T p101 = make_person(101);
@@ -1211,16 +1211,16 @@ static void test_copy() {
   assert(person_eq(arr[3], p103));
 
   assert(al_length(arr) == 4);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   T *arr1 = al_copy_T(arr);
 
   assert(al_length(arr) == 4);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   T *empty = al_init_T(), *emptycopy = al_copy_T(empty);
   assert(al_length(emptycopy) == 0);
-  assert(al_capacity(emptycopy) == AL_INIT_CAPACITY);
+  assert(al_capacity(emptycopy) == ARRAYLIST_INIT_CAPACITY);
 
   assert(person_eq(arr1[0], p100));
   assert(person_eq(arr1[1], p101));
@@ -1239,7 +1239,7 @@ static void test_swap() {
 
   T *arr = al_init_T();
   assert(al_length(arr) == 0);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   T p100 = make_person(100);
   T p101 = make_person(101);
@@ -1257,7 +1257,7 @@ static void test_swap() {
   assert(person_eq(arr[3], p103));
 
   assert(al_length(arr) == 4);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   assert(al_swap_T(arr, 3, 0));
 
@@ -1266,7 +1266,7 @@ static void test_swap() {
   assert(person_eq(arr[2], p102));
   assert(person_eq(arr[3], p100));
   assert(al_length(arr) == 4);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   assert(al_swap_T(arr, 0, 3));
   assert(person_eq(arr[0], p100));
@@ -1274,7 +1274,7 @@ static void test_swap() {
   assert(person_eq(arr[2], p102));
   assert(person_eq(arr[3], p103));
   assert(al_length(arr) == 4);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   assert(al_swap_T(arr, 1, 2));
   assert(person_eq(arr[0], p100));
@@ -1282,7 +1282,7 @@ static void test_swap() {
   assert(person_eq(arr[2], p101));
   assert(person_eq(arr[3], p103));
   assert(al_length(arr) == 4);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
   assert(al_swap_T(arr, 2, 0));
   assert(person_eq(arr[0], p101));
@@ -1290,10 +1290,10 @@ static void test_swap() {
   assert(person_eq(arr[2], p100));
   assert(person_eq(arr[3], p103));
   assert(al_length(arr) == 4);
-  assert(al_capacity(arr) == AL_INIT_CAPACITY);
+  assert(al_capacity(arr) == ARRAYLIST_INIT_CAPACITY);
 
-  assert(al_swap_T(arr, al_length(arr), 103) == AL_FAIL);
-  assert(al_swap_T(arr, 0, al_length(arr)) == AL_FAIL);
+  assert(al_swap_T(arr, al_length(arr), 103) == ARRAYLIST_FAIL);
+  assert(al_swap_T(arr, 0, al_length(arr)) == ARRAYLIST_FAIL);
 
   assert(al_free(arr));
   PASS();
