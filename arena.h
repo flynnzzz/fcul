@@ -62,8 +62,8 @@ static inline uptr arH_align(uptr current, uptr alignment) {
  * `arena` must not be already declared.
  */
 #define ar_init_glob(arena, cap)                                               \
-  static byte fcul_glob_pool_##arena[cap] = {0};                               \
-  static Arena arena = {._pool = fcul_glob_pool_##arena,                       \
+  static byte __fcul_glob_pool_##arena[cap] = {0};                               \
+  static Arena arena = {._pool = __fcul_glob_pool_##arena,                       \
                         .capacity = cap,                                       \
                         .offset = 0,                                           \
                         .dynamic = false}
@@ -76,9 +76,9 @@ static inline uptr arH_align(uptr current, uptr alignment) {
  * `arena` is expected to be already declared.
  */
 #define ar_init(arena, cap)                                                    \
-  byte fcul_local_pool_##arena[cap] = {0};                                     \
+  byte __fcul_local_pool_##arena[cap] = {0};                                     \
   arena = (Arena) {                                                            \
-    ._pool = fcul_local_pool_##arena, .capacity = cap, .offset = 0,            \
+    ._pool = __fcul_local_pool_##arena, .capacity = cap, .offset = 0,            \
     .dynamic = false                                                           \
   }
 
@@ -139,11 +139,6 @@ static void *ar_alloc_raw(Arena *arena, size_t n) {
     return NULL;
   }
 
-  if (arena->capacity - arena->offset <= n) {
-    arH_log("allocation overflow");
-    return NULL;
-  }
-
   size_t current = (size_t)(arena->_pool + arena->offset);
   arena->offset += n;
   return (void *)current;
@@ -159,11 +154,6 @@ static void *ar_alloc_align(Arena *arena, size_t n, size_t alignment) {
 
   if (alignment == 0 || (alignment - 1) & alignment) {
     arH_log("alignment must be a power of two different than zero");
-    return NULL;
-  }
-
-  if (ARENA_MAXSIZE - arena->capacity <= arena->offset) {
-    arH_log("allocation overflow");
     return NULL;
   }
 

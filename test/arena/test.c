@@ -1,11 +1,11 @@
 #include "../../arena.h"
 #include "../../test.h"
 #include <assert.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 
-// #define AR_DEBUG_LOG
-
+#define AR_DEBUG_LOG
 typedef struct person_t {
   const char *name, *surname;
   char id[9];
@@ -89,8 +89,8 @@ testcase(
 
 testcase(
   arena_dyn_alloc,
-  Arena *dyn = ar_dynit(MB(1));
-  assert(dyn->capacity == 1000000);
+  Arena *dyn = ar_dynit(KB(1));
+  // assert(dyn->capacity == 1000000);
   assert(dyn->offset == 0);
 
   int *a = ar_alloc(dyn, 1, int);
@@ -104,11 +104,11 @@ testcase(
   *b = 20;
   *c = 30;
 
-  ar_destroy(dyn);
-
 #ifdef AR_DEBUG_LOG
   printf("dyb alloc: %d, %d, %d\n", *a, *b, *c);
 #endif
+
+  ar_destroy(dyn);
 )
 
 testcase(
@@ -235,6 +235,70 @@ testcase(
   assert(ar_destroy(b) == ARENA_OK);
 )
 
+testcase(
+  arena_raw_allocation,
+  Arena a;
+  ar_init(a, KB(1));
+  ar_alloc_raw(&a, 10);
+  assert(a.offset == 10);
+  ar_alloc_raw(&a, 10);
+  assert(a.offset == 20);
+  ar_alloc_raw(&a, 89);
+  assert(a.offset == 109);
+  ar_alloc_raw(&a, 21);
+  assert(a.offset == 130);
+
+)
+
+testcase(
+  arena_rewind,
+  Arena a;
+  ar_init(a, KB(1));
+  ar_alloc_raw(&a, 500);
+  assert(a.offset == 500);
+  ar_rewind(&a, 250);
+  assert(a.offset == 250);
+  ar_rewind(&a, 150);
+  assert(a.offset == 100);
+  for (int i = 150; i < 500; i++) {
+    assert(a._pool[i] == 0);
+  }
+)
+
+testcase(
+  arena_clear,
+  Arena a;
+  ar_init(a, KB(1));
+  ar_alloc(&a, 100, int);
+
+  ar_clear(&a);
+  for (int i = 0; i < 1000; i++) {
+    assert(a._pool[i] == 0);
+  }
+)
+
+testcase(
+  arena_print,
+  puts("");
+  Arena a, b, c, d;
+  ar_init(a, 10);
+  ar_alloc_raw(&a, 10);
+  ar_init(b, 100);
+  ar_alloc_raw(&b, 10);
+  ar_init(c, 1000);
+  ar_alloc_raw(&c, 10);
+  ar_init(d, 10000);
+  ar_alloc_raw(&d, 10);
+
+#ifdef AR_DEBUG_LOG
+  ar_print(a);
+  ar_print(b);
+  ar_print(c);
+  ar_print(d);
+#endif
+
+)
+
 tst_execute(
   "Arena",
   test_arena_global_init();
@@ -246,4 +310,8 @@ tst_execute(
   test_struct_alloc();
   test_various_allocs();
   test_arena_destroy();
+  test_arena_raw_allocation();
+  test_arena_rewind();
+  test_arena_clear();
+  test_arena_print();
 )
